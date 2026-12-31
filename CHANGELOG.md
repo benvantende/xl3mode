@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The connection light is much brighter, and the name of the connected device is white, in a monospace font.
 - Less space above and below the message bar, and much less when the bar is hidden.
 
 ## 1.5.1 — 2026-12-31
