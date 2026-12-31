@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="2026-12-31 13:12">
+<meta name="app-version" content="2026-12-31 13:13">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>xl3mode · LCXL3 Mode Editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%233a3f46%22/%3E%3Cpath%20d%3D%22M15.6%2049.4%20A19%2019%200%200%201%2039.5%2017.6%22%20fill%3D%22none%22%20stroke%3D%22%23ffb000%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M36.5%209.5%20L51%2013.8%20L41.6%2025.2%20Z%22%20fill%3D%22%23ffb000%22%20stroke%3D%22%23ffb000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2236%22%20r%3D%2212.5%22%20fill%3D%22%23d9dcdf%22/%3E%3Cpath%20d%3D%22M29%2036%20L36%2029%22%20stroke%3D%22%233a3f46%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
@@ -114,6 +114,7 @@ header .ico,.bar .ico{font-size:15px;line-height:1;padding:5px 9px}
 .dot.on{background:var(--ok);box-shadow:0 0 6px var(--ok)}
 #status{margin:0 12px;border-radius:8px;padding:8px 16px;min-height:36px;color:#8d887e;font-size:14px;font-weight:500;background:#16171a}
 #status.err{color:#b07a6e;background:#181514}
+body.nobar #status:not(.err){display:none}   /* message bar off: only problems still show */
 /* a new message: a small glow, a few seconds calm gold, then it fades back to a quiet colour that stays readable */
 #status.new{animation:note 10s ease-out}
 #status.err.new{animation-name:noteErr}
@@ -240,7 +241,7 @@ dialog .btns{display:grid;gap:8px}
 </head>
 <body>
 <header>
-  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3a3f46"/><path d="M15.6 49.4 A19 19 0 0 1 39.5 17.6" fill="none" stroke="#ffb000" stroke-width="5" stroke-linecap="round"/><path d="M36.5 9.5 L51 13.8 L41.6 25.2 Z" fill="#ffb000" stroke="#ffb000" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="36" r="12.5" fill="#d9dcdf"/><path d="M29 36 L36 29" stroke="#3a3f46" stroke-width="4" stroke-linecap="round"/></svg><span class="wm" aria-label="xl3mode"><b>xl3</b>mode</span><h1>LCXL3 Mode Editor</h1><button class="info" type="button" title="LCXL3 Mode Editor, version 2026-12-31 13:12" aria-label="Version: version 2026-12-31 13:12" data-icon="info"></button></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3a3f46"/><path d="M15.6 49.4 A19 19 0 0 1 39.5 17.6" fill="none" stroke="#ffb000" stroke-width="5" stroke-linecap="round"/><path d="M36.5 9.5 L51 13.8 L41.6 25.2 Z" fill="#ffb000" stroke="#ffb000" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="36" r="12.5" fill="#d9dcdf"/><path d="M29 36 L36 29" stroke="#3a3f46" stroke-width="4" stroke-linecap="round"/></svg><span class="wm" aria-label="xl3mode"><b>xl3</b>mode</span><h1>LCXL3 Mode Editor</h1><button class="info" type="button" title="LCXL3 Mode Editor, version 2026-12-31 13:13" aria-label="Version: version 2026-12-31 13:13" data-icon="info"></button></div>
   <span class="sp"></span>
   <div class="zone z-mpc zrow" role="group" aria-label="MPC project">
   <span class="zl"><span data-icon="music"></span>MPC</span>
@@ -263,7 +264,7 @@ Also takes a MIDI Learn map (.xmm) from the MPC's Midi Learn folder: then the si
   <span class="zl"><span class="dot" id="dDot"></span><span id="dState">Not connected</span></span><span class="sp"></span>
   <button id="bConn" type="button" class="pulse">Connect</button>
   <button id="bSet" class="ico" type="button" aria-expanded="false" aria-controls="settings" title="MIDI ports, Follow mode and Auto sleep" aria-label="MIDI ports, Follow mode and Auto sleep" data-icon="settings"></button><button id="bSleep" class="ico" type="button" disabled aria-pressed="false" title="Sleep: dim all the controller’s lights until you touch a control (or click again)." aria-label="Sleep: dim the controller’s lights" data-icon="moon"></button>
-<button id="bFocus" class="ico" type="button" title="Full screen: modes, controls and side panel (Esc leaves)" aria-label="Full screen" data-icon="maximize"></button>
+<button id="bBar" class="ico" type="button" aria-pressed="true" aria-label="Message bar" data-icon="notes"></button><button id="bFocus" class="ico" type="button" title="Full screen: modes, controls and side panel (Esc leaves)" aria-label="Full screen" data-icon="maximize"></button>
   </div>
   <div id="settings" class="pop" role="dialog" aria-label="Editor and connection" hidden><div class="pop-h"><h3>Editor &amp; connection</h3><span class="badge" id="connBadge">Not connected</span></div><div id="connPorts" class="ports" hidden><label for="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI in</label><select id="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI out</label><select id="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode.">Mode switch</label><select id="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode."></select></div><p class="hint" id="connHint">Connect the controller to choose its MIDI ports.</p><div id="connChips"></div></div>
   
@@ -1806,6 +1807,12 @@ function syncFeatures(dw){ if(dw!==dev.daw) return; const ask=Object.keys(FEAT);
 function featureHeard({k,v}){
   if(k==="led"&&(sleeping||Date.now()<ignoreLedUntil)) return;  // the dimmed level of Sleep is not the setting
   const was=S[k]; S[k]=v; if(was!==v){ saveSettings(); if(k==="globalCh"){ render(); say("The controller’s Global MIDI channel is "+v+": controls set to Global look up, show and send on channel "+v+"."); } } }
+
+/* The message bar can be hidden; the choice is kept in this browser. Problems (red) still show, until the next message. */
+function showBar(on){ document.body.classList.toggle("nobar",!on); const b=$("bBar"); b.setAttribute("aria-pressed",String(on));
+  b.title=on?"Message bar: shown. Click to hide it; problems still show.":"Message bar: hidden, only problems show. Click to show it."; }
+{ let on=true; try{ on=localStorage.getItem("lcxl3.bar")!=="0"; }catch(e){} showBar(on); }
+$("bBar").onclick=()=>{ const on=document.body.classList.contains("nobar"); hideTip(); showBar(on); try{ localStorage.setItem("lcxl3.bar",on?"1":"0"); }catch(e){} };
 
 /* Full screen: hides the title bar, the Controller row and the message bar. Esc (leaving the browser's full screen) or the corner button goes back. */
 function setFocus(on){ document.body.classList.toggle("focus",on); hideTip();

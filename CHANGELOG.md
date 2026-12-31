@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 — 2026-12-31
+
+- **Message bar on or off:** the speech bubble between Sleep and Full screen shows or hides the bar with messages. The button is lit while the bar is shown, and the editor remembers your choice. With the bar hidden, problems (red) still show, until the next message.
+
 ## 1.5.0 — 2026-12-31
 
 - **New look, the same as lpx64:** a slate page with the black controller on it (almost square corners) and a colour for each area: MPC yellow, Files blue, the connection and Read teal, Send orange, Mode Select violet, the mode tools and the side panel green.
