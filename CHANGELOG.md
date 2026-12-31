@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Less space above and below the message bar, and much less when the bar is hidden.
+
 ## 1.5.1 — 2026-12-31
 
 - **Message bar on or off:** the speech bubble between Sleep and Full screen shows or hides the bar with messages. The button is lit while the bar is shown, and the editor remembers your choice. With the bar hidden, problems (red) still show, until the next message.
