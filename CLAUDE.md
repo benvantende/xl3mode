@@ -51,7 +51,7 @@ node tools/build.mjs --example example/syx --project example/project.xpj --out m
 - Anything that replaces the whole set asks for confirmation first, with Cancel as the default.
 - Icon-only buttons get a hover text (`title`) and an `aria-label`. Hover texts are set with `title`; the page shows them in its own tooltip card (rose left edge, `--tip: #ff5c8a`, like the owner's xd500 and 12card apps; the update card shares it; the owner's manual build takes its colours from `--tip`), never as the browser's tooltip.
 - Every change to the editor also updates `docs/user-guide.md` and `README.md` where they describe it, and `CHANGELOG.md`.
-- Don't send files to the owner in the chat (no file cards for the source, builds, tests or docs). Deliver changes through git: commit and push to main without asking (this repo only: the owner runs the web app from GitHub Pages on another machine, so a push is how a change reaches him), and the owner pulls. Only write into the owner's folders where a tool can do it without sending the files to the chat.
+- Don't send files to the owner in the chat (no file cards for the source, builds, tests or docs). Deliver changes through git: commit and push every finished, tested change to main without asking (xl3mode is a rolling release, the owner decided on 2026-12-31; fetch first, as sessions on more than one machine push here; a version tag only when the owner asks; this repo only: the owner runs the web app from GitHub Pages on another machine, so a push is how a change reaches him), and the owner pulls. Only write into the owner's folders where a tool can do it without sending the files to the chat.
 
 ## Known facts and open ideas
 
