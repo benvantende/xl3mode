@@ -50,7 +50,7 @@ Everything still runs on your own computer: your modes, `.syx` files and MPC pro
    - **Chromebook:** open the **Files** app, go to **Downloads**, and double-click the file.
    - **Any computer:** you can also drag the file onto an open Chrome window.
 
-**You should see** the editor with 15 modes named "Mode 1" to "Mode 15" on the left and a drawing of the controller in the middle. The orange bar near the top says "Started with 15 empty modes".
+**You should see** the editor with 15 modes named "Mode 1" to "Mode 15" on the left and a drawing of the controller in the middle. The message bar near the top says "Started with 15 empty modes".
 
 ![The editor when opened for the first time](images/01-first-open.png)
 
@@ -73,8 +73,8 @@ The editor picks the MIDI ports for you, and you normally never touch them. They
 
 The controller holds 15 modes of its own. Before changing anything, load them into the editor and keep a copy.
 
-1. Click **Read all**, in the Controller row. The orange bar counts through the slots; this takes a few seconds.
-2. Click **Save all modes (.zip)** (top right). Your browser saves a file such as `LCXL3 modes 2026-11-18 15.02.11.zip`.
+1. Click **Read all**. The message bar counts through the slots; this takes a few seconds.
+2. Click **Export set** (top right). Your browser saves a file such as `LCXL3 modes 2026-11-18 15.02.11.zip`.
 
 **You should see** "All 15 modes loaded from the controller." and the mode names from your controller in the list on the left.
 
@@ -84,22 +84,24 @@ Keep that zip somewhere safe. It is your backup: whatever you do later, you can 
 
 ## 5. Find your way around
 
-- **Mode Select (left):** the 15 modes. Click one to show it. A small orange dot means it has changes that are not on the controller and not in a file yet. Sending the mode (when the read-back matches), saving it to a file, or reading it from the controller clears the dot.
+Each area has its own colour: **MPC** yellow, **Files** blue, the connection and **Read** teal, **Send** orange, **Mode Select** violet, and everything that edits the mode (the tools above the controller and the side panel) green.
+
+- **Mode Select (left):** the 15 modes. Click one to show it. Double-click a mode (or hold it, or press F2) to give it another name of at most 16 characters. A small yellow dot means it has changes that are not on the controller and not in a file yet. Sending the mode (when the read-back matches), saving it to a file, or reading it from the controller clears the dot.
 - **The controller (middle):** the 24 knobs, 8 faders and 16 buttons of the selected mode. Under each control:
   - its **label**, the text the controller shows on its screen;
   - what it sends, such as **CC13·CH01**: control change number 13 on MIDI channel 1;
   - a **value box** showing the control's value (0–127) as the controller last sent it; "–" means it hasn't been moved yet. With an MPC project loaded, an untouched control shows the project's value in orange, and a value in red means the controller differs from the project. While you turn a control, its value slides up and a second line shows the project's value, with ✓ in green when they match. It slides back a moment after you stop. The box always keeps the same size, so nothing around it moves.
 - **The side panel (right):** the details of the control you clicked, where you change it.
-- **The orange bar:** tells you what just happened. Red means something went wrong, with what to do about it.
+- **The message bar:** tells you what just happened. Red means something went wrong, with what to do about it.
 - **Above the controller:** the mode's name, and buttons to change the whole mode. Hover over each for its name:
   - **Move to channel:** puts every control in this mode on one MIDI channel.
   - **Revert mode** (circular arrow): undoes all changes to this mode since it was opened or read.
   - **Move mode up / down** (arrows): swaps it with the mode above or below.
-  - **Default settings** (grid, next to Clear mode): copies the settings of **Mode 16 [Default]**, the controller's built-in default mode, into this mode, on the mode's own MIDI channel: knobs CC 13–36, faders CC 5–12, buttons CC 37–52, with Mode 16's LED colours and no labels. Mode 11 gets channel 11, mode 3 channel 3, and so on. Handy after clearing a mode, as a starting point. The mode keeps its name; Revert undoes it.
+  - **Default settings** (left in the green row): copies the settings of **Mode 16 [Default]**, the controller's built-in default mode, into this mode, on the mode's own MIDI channel: knobs CC 13–36, faders CC 5–12, buttons CC 37–52, with Mode 16's LED colours and no labels. Mode 11 gets channel 11, mode 3 channel 3, and so on. Handy after clearing a mode, as a starting point. The mode keeps its name; Revert undoes it.
   - **Clear mode** (eraser): sets every control to **Off** (it sends nothing and its LEDs stay dark) and removes all labels. This changes the editor only: click **Send mode** to clear the mode on the controller too. Revert undoes it.
-- **The Controller row (under the title):** the connection, then the controller buttons: **Read all**, **Read slot**, **Send mode**, **Send all** and **Undo send**. Hover over a button for what it does exactly.
+- **The row under the title:** the connection (teal), then the buttons that read from (teal) and send to (orange) the controller: **Read slot**, **Read all**, **Send mode**, **Send set** and **Undo send**. Hover over a button for what it does exactly.
 - **Sleep** (moon, next to the gear): dims all the controller's lights, for example when you take a break. The button turns into a sun. Touch any knob, fader or button on the controller, or click the sun, and the lights wake at the controller's own **LED brightness** (read from it when it connects) (waking by touch works while the editor is open and connected). It also goes to sleep by itself after 5 minutes without a knob, fader or button moving; switch that off in the gear's panel (**Auto sleep**). The controller keeps this brightness setting even after it is switched off, so wake it here (or set the brightness on the controller itself).
-- **Full screen** (the square-corners button at the right of the Controller row): hides the title bar, the Controller row and the message bar, so the mode list, the controls and the side panel get the whole screen. Only the controls scroll; the mode list and the side panel stay in place. Handy on the Chromebook next to the MPC. Press **Esc**, or the button in the top right corner, to go back.
+- **Full screen** (the square-corners button next to Sleep): hides the title bar, the row under it and the message bar, so the mode list, the controls and the side panel get the whole screen. Only the controls scroll; the mode list and the side panel stay in place. Handy on the Chromebook next to the MPC. Press **Esc**, or the button in the top right corner, to go back.
 
 ## 6. Change a control and send it
 
@@ -127,15 +129,15 @@ Changes in the editor stay in the editor until you send them. You can try things
 
 ![The message after a successful send](images/06-sent.png)
 
-**Made a mistake?** Click **Undo send**: the slot gets back exactly what it had before. This still works after closing the editor, until your next send. To keep versions of your modes, use **Save this mode** or **Save all modes** (part 7).
+**Made a mistake?** Click **Undo send**: the slot gets back exactly what it had before. This still works after closing the editor, until your next send. To keep versions of your modes, use **Export mode** or **Export set** (part 7).
 
-To send all 15 modes at once, use **Send all**. The editor first checks each slot: slots that already hold the same mode are left alone, so only real changes are written. The controller steps through its modes while this happens, then returns to the mode you were on. The message tells you how many modes were sent and how many were already the same.
+To send all 15 modes at once, use **Send set**. The editor first checks each slot: slots that already hold the same mode are left alone, so only real changes are written. The controller steps through its modes while this happens, then returns to the mode you were on. The message tells you how many modes were sent and how many were already the same.
 
 ## 7. Save and open sets of modes
 
-- **Save this mode (.syx):** saves the selected mode as one file.
-- **Save all modes (.zip):** saves all 15, with the date and time in the file name.
-- **Open modes (.syx or .zip):** opens files you saved before. You can also drag files onto the editor. A dialog asks where they go:
+- **Export mode:** saves the selected mode as one file.
+- **Export set:** saves all 15, with the date and time in the file name.
+- **Open / Import:** opens files you saved before. You can also drag files onto the editor. A dialog asks where they go:
   - one file replaces the mode you have selected;
   - several files replace that many modes, starting at the selected one;
   - **Replace all modes** replaces the whole set.
@@ -145,7 +147,7 @@ To send all 15 modes at once, use **Send all**. The editor first checks each slo
 
 In Chrome and Edge, saving and opening use a file dialog that starts in the folder you used last for mode files, for example **Google Drive > LCXL3** on a Chromebook. Pick that folder once, by saving there or by opening a file from it, and the editor goes back to it every time, also after closing it. You can change the file name in the dialog. Click **Cancel** to save nothing. In other browsers the file goes to your Downloads folder.
 
-The editor remembers your modes between visits, in this browser on this computer. It is a convenience, not a backup: clearing the browser's data removes it. Use **Save all modes** for anything you want to keep.
+The editor remembers your modes between visits, in this browser on this computer. It is a convenience, not a backup: clearing the browser's data removes it. Use **Export set** for anything you want to keep.
 
 ## 8. Use it with an Akai MPC
 
@@ -196,7 +198,7 @@ The editor can read an MPC project and show, for each control, what it drives an
    - save the project to a USB stick or SD card and move that to the computer.
 
    You only need the file ending in **`.xpj`**, not the folder next to it.
-2. In the editor, click **Load MPC project (.xpj)** and choose the file.
+2. In the editor, click **Load project** and choose the file.
 
 **You should see** "Loaded N assigned CCs from …", and in the value box of each assigned control an orange **MPC** value. Click a control: the side panel lists what it drives in the MPC, with the value in plain terms (volume in dB, pan as left or right).
 
@@ -204,7 +206,7 @@ The editor can read an MPC project and show, for each control, what it drives an
 
 The editor only reads the project; it never changes it.
 
-**Q-Links and Submixes.** The MPC's Q-Links are not learned in the project but in a global **MIDI Learn map** (a `.xmm` file in the MPC's **Midi Learn** folder). To see which control moves which Q-Link, give the editor that map: click **Load MPC project (.xpj)** and choose the `.xmm` file (or drag it onto the editor). The side panel then shows **MPC Q-Link**, for example **Q-Link 1**. With a project loaded too, it adds the project's Q-Link mode and what the Q-Link drives in Project mode, for example **Q-Link 1 · Screen mode (Project bank 1: Master Out · Volume — 78)**: in Screen mode the Q-Links follow the MPC's screen, so the Project-mode target is what they do on the Project Q-Link screen. The project's own MIDI Learn comes first, then the Q-Link, then the OP-Z names (channel 5–8), then the Minilogue XD names (channel 9). Submixes are marked, as in **Drums (Submix) · Send 1**, because a track can have the same name. A control set to Global CC 102 with nothing behind it shows **Unassigned filler (CC 102)**.
+**Q-Links and Submixes.** The MPC's Q-Links are not learned in the project but in a global **MIDI Learn map** (a `.xmm` file in the MPC's **Midi Learn** folder). To see which control moves which Q-Link, give the editor that map: click **Load project** and choose the `.xmm` file (or drag it onto the editor). The side panel then shows **MPC Q-Link**, for example **Q-Link 1**. With a project loaded too, it adds the project's Q-Link mode and what the Q-Link drives in Project mode, for example **Q-Link 1 · Screen mode (Project bank 1: Master Out · Volume — 78)**: in Screen mode the Q-Links follow the MPC's screen, so the Project-mode target is what they do on the Project Q-Link screen. The project's own MIDI Learn comes first, then the Q-Link, then the OP-Z names (channel 5–8), then the Minilogue XD names (channel 9). Submixes are marked, as in **Drums (Submix) · Send 1**, because a track can have the same name. A control set to Global CC 102 with nothing behind it shows **Unassigned filler (CC 102)**.
 
 **OP-Z tracks.** A control that sends a CC on channel 5–8 also shows which Teenage Engineering OP-Z parameter it reaches, from a map built into the editor: channel 5 is the OP-Z's Bass track, 6 Lead, 7 Arp and 8 Chord, and CC 1–18 are Param 1 and 2, Filter Cutoff and Resonance, Envelope Attack/Decay/Sustain/Release, LFO Depth/Rate/Destination/Shape, FX 1 and 2 Send, Pan, Level, Portamento and Note Style (for example **OP-Z Bass (Ch 5) · Filter Cutoff**). This works without an MPC project too. When a loaded project assigns the same channel and CC, the project's target is shown instead. The OP-Z map has no values, so nothing extra is sent to the controller.
 
@@ -229,22 +231,22 @@ Then:
    ```
    It remembers the address; after that `sh sync-mpc-projects.sh` is enough. It looks in the TRACKS folder of a drive the MPC shows as **MPC SSD** and in the MPC's internal **MPC Documents**. A drive shows up as `/media/<its name on the MPC>`; if your projects are somewhere else, give the folders yourself: `MPC_ROOTS="/media/MY SD/Projects:/nvme/MPC Documents" sh sync-mpc-projects.sh`.
 2. To pick up every save straight away, leave it running with **`--watch`**: it checks the MPC every 5 seconds. Stop it with Ctrl+C.
-3. In the editor, click the **refresh** button (Load the latest MPC project, next to Load MPC project). The first time, choose the `MPC projects` folder; Chrome may ask whether the editor may view it (choose **Allow on every visit** if offered). The **folder** button next to it chooses another folder.
+3. In the editor, click the **refresh** button (Load the latest MPC project, next to Load project). The first time, choose the `MPC projects` folder; Chrome may ask whether the editor may view it (choose **Allow on every visit** if offered). The **folder** button next to it chooses another folder.
 
 **You should see** "Loaded N assigned CCs from … (saved …)" with the project's folder and when it was saved on the MPC. With the controller connected, its values are sent straight away (8.4).
 
 From then on the refresh button is **green**: the editor watches the folder. When the sync script copies a newer save, the editor loads it by itself within a few seconds, the button turns once, and the message says "… saved on the MPC at …". So with the script running: **save on the MPC, and the controller follows**. Click the button any time to load the newest project yourself. If the editor is reopened and Chrome still allows the folder, it goes back to watching without a click; otherwise click the button once.
 
-**Load MPC project (.xpj)** also opens in that folder, for loading an older project.
+**Load project** also opens in that folder, for loading an older project.
 
-The refresh and folder buttons need Chrome's folder access. They don't appear in browsers without it; there, use **Load MPC project (.xpj)**.
+The refresh and folder buttons need Chrome's folder access. They don't appear in browsers without it; there, use **Load project**.
 
 ### 8.4 Start a session with matching values
 
 The controller remembers its own values per mode, which may not match your MPC project. Loading the project lines them up for you:
 
 1. Load the MPC project (8.3). If the controller is connected, all knob and button values from the project are sent to it straight away. If it isn't connected yet, they are sent as soon as you click **Connect**.
-2. **Faders** can't be moved for you. Each fader has a mark at the position the project holds. Move the fader until its mark turns **green**, or until it shows **✓**.
+2. **Faders** can't be moved for you. Two small arrows beside each fader show the position the project holds. Move the fader until its arrows turn **green**, or until it shows **✓**.
 
 Sending values only changes what the controller shows and sends from; it doesn't change your modes. The MPC does not send its values back out, so if you change something on the MPC's own screen, the controller won't follow. Load the project again to send its values once more.
 

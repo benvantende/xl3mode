@@ -16,7 +16,7 @@ A single-file, dependency-free browser editor (`xl3mode.html`) for Novation Laun
 - Icons: `<script id="icons">` is the owner's shared Lucide set (`icon(name)`, `hydrateIcons()`), copied in by `sync-icons.sh` in the owner's Claude folder: never edit it here; a new shape goes into that master first. The build fills `<meta name="app-version">` from `__VERSION__`.
 - MIDI: `<script id="midi-core">` is the owner's shared `midi-core.js` (`MidiCore`, `createPacer`, …), copied in by `sync-midi.sh` in the owner's Claude folder: never edit it here. The LCXL3 port choice and slot traffic sit between `/*MIDI-START*/` and `/*MIDI-END*/`, also free of the page; `tests/midi.test.mjs` runs them against a virtual controller.
 - No frameworks, no npm packages, no external scripts. The only external resource is the Google Fonts stylesheet, with system fonts as fallback (also offline). The web app adds `manifest.webmanifest`, `icons/` and `sw.js` next to the page; a local file works without them.
-- Check the layout at 1200 px wide with a scrollbar (about 1185 px of page): the controller area must not scroll sideways. Three columns need at least 1122 px; below 1120 px the mode list moves above.
+- Check the layout at 1200 px wide with a scrollbar (about 1185 px of page): the controller area must not scroll sideways. Three columns need 1176 px (`#device` is at least 640 px); below that the mode list moves above.
 
 ## Testing without the controller
 
@@ -39,6 +39,9 @@ node tools/build.mjs --example example/syx --project example/project.xpj --out m
 
 ## Conventions the owner has asked for
 
+- Look: shared with the owner's lpx64. Slate page (`--desk`), one colour per area (`.zone` + `.z-mpc/.z-files/.z-lp/.z-send/.z-modes/.z-edit`, which set `--c` and `--accent`), controller with 4 px corners. Button order and names follow lpx64. `<script id="ui">` (house drop-down lists, `enhanceSelect`) is the same as in lpx64: a list keeps its `<select>`, whose button has the id + `Btn`.
+- Faders: `.fader` with `--p` (0 = 127 at the top, 1 = 0 at the bottom); the cap is an SVG in `::after`, `.tmark` is the MPC project's place, `TICKS` the scale between the columns.
+- The mode name shows and is renamed only in Mode Select (`renameGesture`, `inlineEdit`, `renameMode`); no name above the controller.
 - Brand: logo mark + word mark **xl3mode** ("xl3" in the accent colour, Montserrat), then "LCXL3 Mode Editor" as tagline, top left. Logo mark: `brand/logo-mark.svg` (house style: dark tile, light shapes, one in the brand colour), with a copy inline in the header. Word mark: `brand/word-mark.svg`, made by `sh brand/make-brand.sh`.
 - Status messages come in with a small glow, stay calm gold for a few seconds, then fade to a quiet colour that stays readable (errors stay a soft red).
 

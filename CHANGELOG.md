@@ -1,9 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 — 2026-12-31
 
+- **New look, the same as lpx64:** a slate page with the black controller on it (almost square corners) and a colour for each area: MPC yellow, Files blue, the connection and Read teal, Send orange, Mode Select violet, the mode tools and the side panel green.
+- **Faders like the real ones:** a deep slot, a wide cap with a white line, and long and short scale lines between the faders. They are longer than before. Where the MPC project has a fader is shown by two small arrows beside it: orange until the fader is there, then green. A faint cap means the controller hasn't sent that fader yet.
+- **Buttons in the order of lpx64, with the same names:** Read slot, Read all, then Send mode, **Send set** (was Send all), Undo send. **Open / Import**, **Export mode** and **Export set** were Open modes, Save this mode and Save all modes; **Load project** was Load MPC project. Full screen sits next to Sleep.
+- **Rename a mode in Mode Select:** double-click it, hold it, or press F2. The name field above the controller is gone. The "edited" dot is now yellow.
+- **Drop-down lists in the house style**, with "Type to find" in long lists. The mouse wheel changes a list only after you clicked it.
 - **User guide: Output Port explained.** Section 8.1 says why the MPC modes need **All**: with **DIN 1** the MPC still works, but the editor gets nothing over USB (no live values). It adds the wiring for a second device such as an OP-Z on Out 2/Thru (every mode on All, devices kept apart by MIDI channel, MIDI Thru off), and two rows in Troubleshooting.
-- **The orange "edited" dot clears when the mode is on the controller.** Sending a mode now clears its dot once the read-back matches, and so does a send that finds the slot already holds the same mode (Send mode and Send all). **Read mode** (one slot) no longer marks the mode it reads as edited; before, such a mode kept its dot even after sending. A failed read-back leaves the dot on.
+- **The "edited" dot clears when the mode is on the controller.** Sending a mode now clears its dot once the read-back matches, and so does a send that finds the slot already holds the same mode (Send mode and Send set). **Read slot** no longer marks the mode it reads as edited; before, such a mode kept its dot even after sending. A failed read-back leaves the dot on.
 - **Global MIDI channel from the controller.** When it connects, the editor asks the controller for its Global MIDI channel (feature control CC 100 on the DAW port) and follows it when it is changed on the controller. Controls set to Global use it in the side panel (MPC project and Q-Link look-up, live values) and when a project's values are sent; before, the editor assumed channel 1. The channel menu says "Global (channel n)". Confirmed on the hardware.
 - **Wake** (after Sleep) comes back to the controller's own LED brightness, read when it connects (CC 111), instead of full brightness.
 - The gear's panel now also has **Auto sleep**, and **Follow mode** and **Auto sleep** are switches you click (On/Off).

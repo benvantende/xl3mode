@@ -14,7 +14,7 @@ Use it **online at [benvantende.github.io/xl3mode](https://benvantende.github.io
 
 1. Open **[benvantende.github.io/xl3mode](https://benvantende.github.io/xl3mode/)** in **Chrome** or **Edge** (or Chrome on a Chromebook). Or download `xl3mode.html` from the [latest release](https://github.com/benvantende/xl3mode/releases/latest) and open that.
 2. Plug in the controller with a USB cable that carries data, click **Connect** and allow MIDI.
-3. Click **Read all** (reads all 15 slots), then **Save all modes** to keep a backup.
+3. Click **Read all** (reads all 15 slots), then **Export set** to keep a backup.
 4. Click a control, change it on the right, and click **Send mode**.
 
 **New to this? Read the [step-by-step user guide](docs/user-guide.md).** It covers everything from downloading the file to using the controller with an MPC, with screenshots and a troubleshooting section.

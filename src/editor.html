@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%233a3f46%22/%3E%3Cpath%20d%3D%22M15.6%2049.4%20A19%2019%200%200%201%2039.5%2017.6%22%20fill%3D%22none%22%20stroke%3D%22%23ffb000%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M36.5%209.5%20L51%2013.8%20L41.6%2025.2%20Z%22%20fill%3D%22%23ffb000%22%20stroke%3D%22%23ffb000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2236%22%20r%3D%2212.5%22%20fill%3D%22%23d9dcdf%22/%3E%3Cpath%20d%3D%22M29%2036%20L36%2029%22%20stroke%3D%22%233a3f46%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="theme-color" content="#15171a">
+<meta name="theme-color" content="#3d434e">
 <!-- the app is dark by design: keep browser dark modes (Chrome's auto dark mode, Dark Reader) from recolouring it -->
 <meta name="color-scheme" content="dark">
 <meta name="darkreader-lock">
@@ -17,47 +17,68 @@
 :root{
   /* Layout: page list left, controller surface centre, inspector right. One dark hardware world. */
   color-scheme: dark;
-  --bg:#15171a; --panel:#1e2125; --surface:#26292e; --line:#383c43;
+  --desk:#3d434e; --bg:#15171a; --panel:#1e2125; --surface:#26292e; --line:#383c43;
   --ink:#e9eaec; --muted:#9a9fa8; --accent:#ffb000; --tip:#ff5c8a; --warn:#ff7a59; --ok:#6fd39a;
+  /* one colour per area of the window (.zone), the same as in lpx64; the MPC has the yellow of lpx64's Library */
+  --c-files:#6cb2ff; --c-lp:#3fd8c6; --c-send:#ff9a4d; --c-modes:#b79bff; --c-mpc:#ffd05a; --c-edit:#8fd46a;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 var(--sans)}
+body{margin:0;background:var(--desk);color:var(--ink);font:14px/1.4 var(--sans)}
 button,input,select{font:inherit;color:inherit}
+/* fields, as in 80smaster: text and number fields and drop-down lists look the same everywhere */
+input:where([type=text],[type=number]),.fontpick{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.35;min-width:0;color:var(--ink)}
+input:where([type=text],[type=number]):focus,button.fontpick:focus:enabled,button.fontpick.open:enabled{outline:none;border-color:var(--accent)}
+.fp-native{display:none!important}
+.fontpick{display:flex;align-items:center;gap:8px;width:100%;text-align:left;cursor:pointer}
+.fontpick::after{content:"";flex:none;margin-left:auto;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.fontpick:hover{border-color:#4a4f57}
+.fontpick:disabled{opacity:.45;cursor:default}
+.fp-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fp-pop{position:fixed;z-index:1000;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.5);color:var(--ink);margin:0;padding:0}
+.fp-pop[hidden]{display:none}
+.fp-pop input[type=text]{margin:8px;padding:6px 9px;border-radius:6px}
+.fp-list{overflow-y:auto;overscroll-behavior:contain;padding:0 4px 6px;scrollbar-width:thin;scrollbar-color:#4a515a transparent}
+.fp-list:focus{outline:none}
+.fp-item{padding:5px 10px;border-radius:6px;font-size:14px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.fp-item.hl{background:#3a2d10}
+.fp-item.cur{color:var(--brand)}
+.fp-item.off{color:var(--muted);opacity:.6;cursor:default}
+.fp-group{padding:8px 10px 3px;font-size:12px;color:var(--muted)}
+.fp-empty{padding:8px 10px;color:var(--muted);font-size:13px}
 button{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--muted)}
 button:disabled{opacity:.45;cursor:default}
 button.primary{background:var(--accent);border-color:var(--accent);color:#1a1300;font-weight:600}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-header,.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
-header{gap:8px 6px;padding:10px 12px}
+header,.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+header{padding:10px 12px 5px}
 header .ico{align-self:stretch;min-width:36px}
 .ico{display:inline-flex;align-items:center;justify-content:center}
 .ic{width:17px;height:17px;flex:none;display:block}
 #bConn.pulse{animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,176,0,0);border-color:var(--line)}50%{box-shadow:0 0 0 4px rgba(255,176,0,.22);border-color:var(--accent)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 transparent;border-color:color-mix(in srgb,var(--c) 38%,#1c1f23)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent);border-color:var(--accent)}}
 @media (prefers-reduced-motion:reduce){#bConn.pulse{animation:none;border-color:var(--accent)}}
 .update-bar{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;background:#2d3036;border:1px solid var(--line);border-left:3px solid var(--tip);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:13px}
 .update-bar[hidden]{display:none}
-#bLatest.follow{border-color:var(--ok);color:var(--ok)}
+.zone #bLatest.follow{border-color:var(--ok);color:var(--ok)}
 #bLatest.fresh .ic{animation:spin .7s ease-out}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#bLatest.fresh .ic{animation:none}}
 .brand{display:flex;align-items:center;gap:8px;margin-right:4px}
 .brand .mark{width:30px;height:30px;flex:none;display:block}
+.brand .mark rect:first-child{fill:#17181c}   /* darker than in the icon: the page is nearly the icon's own grey */
 .wm{font:800 23px/1 Montserrat,var(--sans);letter-spacing:-.5px;color:var(--ink)}
 .wm b{font-weight:700;color:var(--accent)}
-header h1{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 0 2px;letter-spacing:.02em;white-space:nowrap}
-.info{border:0;background:none;padding:2px;color:var(--muted);cursor:help;display:inline-flex}
+header h1{font-size:13px;font-weight:500;color:#dfe3e9;margin:0 0 0 2px;letter-spacing:.02em;white-space:nowrap}
+.info{border:0;background:none;padding:2px;color:#dfe3e9;cursor:help;display:inline-flex}
 .info:hover,.info:focus-visible{color:var(--ink);background:none}
 .info .ic{width:15px;height:15px}
 .sp{flex:1}
-.bar{background:#191b1f;padding:8px 12px}
-.bar .t{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;margin-right:4px}
-.bar select{background:#0d0e10;border:1px solid var(--line);border-radius:5px;padding:5px 6px;max-width:190px}
+.bar{padding:5px 12px 10px}
 /* The gear's panel: floats under the gear, nothing in the page moves. A value is a chip: click for the other choice. */
 .pop{position:fixed;z-index:55;width:340px;padding:12px 14px 14px;background:#2d3036;border:1px solid var(--line);border-left:3px solid var(--tip);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
 .pop[hidden]{display:none}
@@ -74,9 +95,6 @@ header h1{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 0 2px;let
 .chip.chg{border-color:#6b5320;color:var(--accent);background:#1c170b}
 .ports{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center}
 .ports label{font-size:12.5px;color:var(--muted)}
-.ports select{background:#0d0e10;border:1px solid var(--line);border-radius:5px;padding:5px 6px;width:100%}
-.bar .sep{width:1px;align-self:stretch;background:var(--line);margin:2px 4px}
-#bFocus{margin-left:auto}
 #bSleep[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:#211b0b}
 /* Full screen: the mode list, the controls and the side panel; the top bars are hidden */
 body.focus header,body.focus #devbar,body.focus #status{display:none!important}
@@ -94,38 +112,47 @@ header .ico,.bar .ico{font-size:15px;line-height:1;padding:5px 9px}
 .bar label{font-size:12.5px;color:var(--muted);display:flex;gap:5px;align-items:center}
 .dot{width:9px;height:9px;border-radius:50%;background:#555;display:inline-block}
 .dot.on{background:var(--ok);box-shadow:0 0 6px var(--ok)}
-#status{padding:8px 16px;min-height:36px;color:#6f6b63;font-size:14px;font-weight:500;background:#16171a;border-bottom:1px solid var(--line)}
+#status{margin:0 12px;border-radius:8px;padding:8px 16px;min-height:36px;color:#8d887e;font-size:14px;font-weight:500;background:#16171a}
 #status.err{color:#b07a6e;background:#181514}
 /* a new message: a small glow, a few seconds calm gold, then it fades back to a quiet colour that stays readable */
 #status.new{animation:note 10s ease-out}
 #status.err.new{animation-name:noteErr}
-@keyframes note{0%{color:#ffc433;text-shadow:0 0 10px rgba(255,176,0,.55);background:#2a2110}20%,55%{color:#c9a050;text-shadow:0 0 0 rgba(255,176,0,0);background:#18160f}100%{color:#6f6b63;background:#16171a}}
+@keyframes note{0%{color:#ffc433;text-shadow:0 0 10px rgba(255,176,0,.55);background:#2a2110}20%,55%{color:#c9a050;text-shadow:0 0 0 rgba(255,176,0,0);background:#18160f}100%{color:#8d887e;background:#16171a}}
 @keyframes noteErr{0%{color:#ff9b80;text-shadow:0 0 10px rgba(255,122,89,.55);background:#331b14}20%,55%{color:#d98a72;text-shadow:0 0 0 rgba(255,122,89,0);background:#1d1411}100%{color:#b07a6e;background:#181514}}
 @media (prefers-reduced-motion:reduce){#status.new{animation:none}}
-main{display:grid;grid-template-columns:180px minmax(0,1fr) 290px;gap:12px;padding:14px 14px;align-items:start}
-@media (max-width:1120px){main{grid-template-columns:minmax(0,1fr) 290px}#pages{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}#pages h2{width:100%}}
+main{display:grid;grid-template-columns:190px minmax(0,1fr) 290px;gap:12px;padding:14px 14px;align-items:start}
+@media (max-width:1175px){main{grid-template-columns:minmax(0,1fr) 290px}#pages{grid-column:1/-1}}
 @media (max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
 h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 8px;font-weight:600}
-#pages button{display:flex;gap:8px;width:100%;text-align:left;margin-bottom:4px;align-items:baseline}
-@media (max-width:1120px){#pages button{width:auto;margin:0}}
-#pages button[aria-current="true"]{border-color:var(--accent);background:#2f2a1c}
-#pages button.mini{font-size:12.5px;color:var(--muted);justify-content:center}
-#pages button.mini:first-of-type{margin-top:12px}
-#pages button.dflt{color:var(--muted);font-style:italic}
-#pages .n{font-family:var(--mono);color:var(--muted);min-width:1.6em}
-#pages .d{color:var(--accent);margin-left:auto}
-.pagetools{display:flex;gap:8px 10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
-.pagetools .ico{min-width:36px;font-size:16px;line-height:1;padding:6px 9px}
-.pagetools label{color:var(--muted);font-size:12px}
-.pagetools input,.pagetools select{background:#0d0e10;border:1px solid var(--line);border-radius:5px;padding:5px 8px}
-.pagetools input{font-family:var(--mono);width:19ch}
-.devwrap{overflow-x:auto}
+#pages{display:flex;flex-direction:column;gap:5px;padding:11px;min-width:0}
+#pages .zl{margin-bottom:6px}
+#pages button{display:flex;gap:5px;padding:5px 9px;width:100%;min-width:0;text-align:left;align-items:baseline}
+#pages button:not(.mini){background:#1b1c22;color:var(--ink)}
+@media (max-width:1175px){#pages{flex-direction:row;flex-wrap:wrap}#pages button{width:auto}#pages .zl{width:100%}}
+#pages button[aria-current="true"]{border-color:var(--c);background:var(--c);color:#16121f;font-weight:600}
+#pages button[aria-current="true"] .n{color:inherit}
+#pages button.mini{font-size:13px;justify-content:center;margin-top:4px}
+#pages button.mini+.mini{margin-top:0}
+#pages button.dflt{font-style:italic}
+#pages .dflt .t{padding-right:3px}
+#pages .n{font-family:var(--mono);color:var(--c);min-width:1.5em}
+#pages .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pages .d{width:8px;height:8px;border-radius:50%;background:var(--c-mpc);flex:none;margin-left:auto;align-self:center}
+#pages [aria-current="true"] .d{box-shadow:0 0 0 4px #16121f;margin-right:4px}   /* the dot keeps its own colour on the solid row */
+#pages input.t{flex:1;font:inherit;padding:0 4px;background:#0d0e10;border:1px solid var(--accent);border-radius:4px;color:var(--ink);outline:none}
+.pagetools{display:flex;gap:5px;align-items:center;margin-bottom:10px;flex-wrap:wrap;padding:6px;min-width:0}
+.pagetools .ico{min-width:34px;font-size:16px;line-height:1;padding:6px 8px;flex:none}
+.pagetools #bDefLay{font-size:13px;padding:5px 10px;min-height:33px}
+.pagetools label{color:var(--muted);font-size:12px;margin:0 2px 0 8px}
+.pagetools .fontpick{width:64px;flex:none;padding:5px 10px}
+.devwrap{padding-bottom:46px}
+@media (max-width:980px){.devwrap{overflow-x:auto;margin:0 -12px;padding:0 12px 46px}}   /* a narrow window: the controller scrolls sideways, with room for its shadow */
 /* controller surface */
-#device{min-width:600px;background:#0b0c0d;border:1px solid #2b2e33;border-radius:10px;padding:18px 18px 20px;box-shadow:inset 0 1px 0 #2a2d31,0 8px 24px #0008}
+#device{min-width:640px;max-width:860px;margin:0 auto;background:linear-gradient(150deg,#2c2e34 0%,#1b1c20 45%,#131417 100%);border:1px solid #0a0b0c;border-radius:4px;padding:20px;box-shadow:inset 0 1px 0 #4b4e57,0 16px 34px #0009}
 .drow{display:block}
 .drow+.drow{margin-top:8px}
-.drow.gap{margin-top:16px;padding-top:14px;border-top:1px solid #1d1f22}
-.cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.drow.gap{margin-top:14px;padding-top:14px;border-top:1px solid #3a3d44}
+.cells{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 .side{display:flex;flex-direction:column;gap:6px;align-items:stretch;justify-content:center;color:#6d727a;font-size:9px;text-transform:uppercase;letter-spacing:.08em;text-align:center}
 .side.dim{opacity:.3}
 .screen{background:#000;border:1px solid #26282c;border-radius:3px;height:44px;display:flex;flex-direction:column;justify-content:center;padding:2px 5px;color:#e8f4ff;font:500 10px/1.25 var(--mono);text-transform:none;letter-spacing:0;overflow:hidden;overflow-wrap:anywhere}
@@ -133,25 +160,29 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .hw{height:20px;border-radius:3px;background:#17191b;border:1px solid #2a2d31;color:#7b8088;display:flex;align-items:center;justify-content:center;font-size:9px}
 .hw.rec{color:#e0443c}.hw.play{color:#3fbf6a}
-.ctl{background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.ctl:hover:not(:disabled){border-color:#33363b}
-.ctl[aria-pressed="true"]{border-color:var(--accent);background:#241f10}
-.ctl .lab{font-size:12.5px;line-height:1.2;text-align:center;overflow-wrap:anywhere;min-height:2.4em;width:100%}
-.ctl .lab.empty{color:var(--muted);font-style:italic}
-.ctl .cc{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.ctl{background:transparent;border:1px solid transparent;border-radius:4px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.ctl:hover:not(:disabled){border-color:#5a5e68}
+.ctl[aria-pressed="true"],.ctl[aria-pressed="true"]:hover:not(:disabled){border-color:var(--accent);background:#ffb00014}
+.ctl.fad{width:calc(100% - 11px);max-width:67px;justify-self:center;padding-left:0;padding-right:0}   /* the scale lines between the faders stay free */
+.ctl .lab{font-size:12.5px;line-height:1.2;text-align:center;overflow-wrap:anywhere;width:100%}
+.ctl .lab.empty{color:#a9aeb7;font-style:italic}
+.ctl .cc{margin-top:auto;font-family:var(--mono);font-size:10.5px;color:#a9aeb7;white-space:nowrap}   /* at the bottom, so a label of two lines keeps the row in line */
 .knob{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a3d42 0 38%,#1b1d20 62%,#0d0e0f 100%);box-shadow:0 3px 5px #000c,inset 0 1px 0 #4b4f55;position:relative}
 .knob::after{content:"";position:absolute;left:50%;top:3px;width:2px;height:9px;border-radius:1px;background:#c9ccd1;transform-origin:50% 14px;transform:translateX(-50%) rotate(var(--rot,0deg))}
 .led{width:14px;height:4px;border-radius:2px}
-.fader{width:30px;height:104px;position:relative;background:repeating-linear-gradient(#0000 0 9px,#2f3237 9px 10px) left/6px 100% no-repeat,repeating-linear-gradient(#0000 0 9px,#2f3237 9px 10px) right/6px 100% no-repeat}
-.fader::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:4px;border-radius:2px;background:#000;box-shadow:inset 0 0 0 1px #222}
-.fader::after{content:"";position:absolute;left:3px;right:3px;top:var(--pos,41px);height:22px;border-radius:2px;background:linear-gradient(#55595f,#2c2f33 45%,#191b1d 46%,#33363a);box-shadow:0 2px 4px #000c}
-.tmark{position:absolute;left:-7px;right:-7px;height:2px;background:var(--accent);pointer-events:none} /* painted before the cap (.fader::after), so the cap slides over it */
-.tmark::before,.tmark::after{content:"";position:absolute;top:-4px;border:5px solid transparent}
-.tmark::before{left:-4px;border-left-color:var(--accent)}
-.tmark::after{right:-4px;border-right-color:var(--accent)}
-.tmark.ok{background:var(--ok)}.tmark.ok::before{border-left-color:var(--ok)}.tmark.ok::after{border-right-color:var(--ok)}
+/* A fader as on the controller: a slot (::before), the scale lines between the faders (.ticks) and a wide cap with a
+   white line (::after, 52 × 30). --p is the place of the cap: 0 = at the top (127), 1 = at the bottom (0). */
+.fader{--run:144px;width:64px;height:184px;margin-bottom:4px;position:relative;flex:none}
+.fader::before{content:"";position:absolute;left:27px;top:0;bottom:0;width:10px;border-radius:5px;background:linear-gradient(90deg,#000 0 60%,#101113);box-shadow:inset 0 2px 3px #000,1px 0 0 #3b3d43,0 1px 0 #3b3d43}
+.fader::after{content:"";position:absolute;left:6px;top:calc(5px + var(--p,.5)*var(--run));width:52px;height:30px;border-radius:2px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 52 30%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%236d6f74%22/%3E%3Cstop offset=%221%22 stop-color=%22%2346474b%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22b%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%231c1d1f%22/%3E%3Cstop offset=%221%22 stop-color=%22%233a3b3f%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22c%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%235b5d62%22/%3E%3Cstop offset=%221%22 stop-color=%22%232a2b2e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2252%22 height=%2230%22 rx=%222%22 fill=%22%23222326%22/%3E%3Cpath d=%22M1 1H51L48 11Q26 13.5 4 11Z%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M4 11Q26 13.5 48 11V20Q26 17.5 4 20Z%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M4 20Q26 17.5 48 20L51 29H1Z%22 fill=%22url(%23c)%22/%3E%3Cpath d=%22M1 1L4 11V20L1 29Z%22 fill=%22%233a3b3f%22/%3E%3Cpath d=%22M51 1L48 11V20L51 29Z%22 fill=%22%2317181a%22/%3E%3Cpath d=%22M1 .8H51%22 stroke=%22%238d8f95%22/%3E%3Cpath d=%22M3.5 15.5H48.5%22 stroke=%22%23f1f2f4%22 stroke-width=%222%22/%3E%3C/svg%3E");box-shadow:0 3px 4px #000c,9px 14px 16px #000000b3}
+.ticks{position:absolute;left:0;top:0;width:100%;height:196px;pointer-events:none}
+.tmark{position:absolute;z-index:1;left:0;right:0;top:calc(15px + var(--p)*var(--run));height:10px;color:var(--accent);pointer-events:none}   /* a small arrow on both sides: here the MPC project has the fader */
+.tmark::before,.tmark::after{content:"";position:absolute;top:0;border:5px solid transparent}
+.tmark::before{left:0;border-width:5px 0 5px 7px;border-left-color:currentColor}
+.tmark::after{right:0;border-width:5px 7px 5px 0;border-right-color:currentColor}
+.tmark.ok{color:var(--ok)}
 .fader.ghost::after{opacity:.45}
-.ctl .val{box-sizing:border-box;width:calc(100% - 6px);max-width:76px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:5px;background:#0d0e10;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.ctl .val{box-sizing:border-box;width:calc(100% - 6px);max-width:76px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid #3f434b;border-radius:3px;background:#0d0e10;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .ctl .val .in{display:flex;flex-direction:column;align-items:center;gap:1px;transform:translateY(6.5px);transition:transform .22s ease}
 .ctl .val.open .in{transform:none}
 .ctl .val b{font-weight:600;font-size:12px;line-height:1.15;color:var(--text);transition:color .22s}
@@ -160,7 +191,7 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .ctl .val.open small{opacity:1}
 .ctl .val small.now{color:var(--warn)}.ctl .val small.ok{color:var(--ok)}
 @media (prefers-reduced-motion:reduce){.ctl .val .in,.ctl .val small,.ctl .val b{transition:none}}
-.pad{width:100%;height:24px;border-radius:3px;background:#1a1c1f;border:1px solid #2d3035;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;box-shadow:0 2px 3px #000a}
+.pad{width:100%;height:24px;border-radius:3px;background:#1a1c1f;border:1px solid #3a3d44;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;box-shadow:0 2px 3px #000a}
 .pad .strip{display:flex;height:6px;margin:3px 5px 0;border-radius:2px;overflow:hidden}
 .pad .strip i{flex:1}
 .unk{background-image:repeating-linear-gradient(45deg,#666 0 3px,#333 3px 6px)!important}
@@ -169,7 +200,8 @@ aside.ro .f,aside.ro .chk,aside.ro .sw,aside.ro .grey{opacity:.55}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
 .f{display:grid;gap:4px;margin-bottom:12px}
 .f label,.f .k{font-size:12px;color:var(--muted)}
-.f input[type=text],.f input[type=number],.f select{background:#0d0e10;border:1px solid var(--line);border-radius:5px;padding:6px 8px;width:100%}
+.f input[type=text],.f input[type=number]{width:100%}
+#insp input[type=checkbox]{accent-color:var(--c)}
 .chk{display:flex;gap:7px;align-items:center;margin-bottom:8px;font-size:13px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sw{display:grid;grid-template-columns:repeat(13,1fr);gap:2px}
@@ -192,43 +224,68 @@ dialog .btns{display:grid;gap:8px}
 .tip.wide{white-space:normal;width:272px}
 .tip.show{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.tip{transition:none}}
+/* the coloured areas of the window, as in lpx64 */
+.zone{--accent:var(--c);--muted:#bcc2c9;background:color-mix(in srgb,var(--c) 9%,#1b1e23);border:1px solid color-mix(in srgb,var(--c) 34%,#1b1e23);border-radius:10px}
+.z-files{--c:var(--c-files)} .z-lp{--c:var(--c-lp)} .z-send{--c:var(--c-send)} .z-modes{--c:var(--c-modes)} .z-mpc{--c:var(--c-mpc)} .z-edit{--c:var(--c-edit)}
+.zone button:where(:not(.fontpick,.primary,.light,.sw *,.grey *)){background:color-mix(in srgb,var(--c) 15%,#1c1f23);border-color:color-mix(in srgb,var(--c) 38%,#1c1f23);color:color-mix(in srgb,var(--c) 40%,#fff)}
+.zone button:where(:not(.fontpick,.primary)):hover:not(:disabled){border-color:var(--c)}
+.zone button.primary{color:#14110d}
+.zone .ico[aria-pressed="true"],.zone .ico[aria-expanded="true"],.zone .seg button[aria-pressed="true"]{background:var(--c)!important;border-color:var(--c)!important;color:#14110d!important}
+.zl{display:inline-flex;align-items:center;gap:7px;margin:0;color:var(--c);font:600 12px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.zl .ic{width:16px;height:16px}
+.zrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:6px 7px 6px 12px}
+.zrow .zl{margin-right:5px}
+#devbar .z-lp:first-child{flex:1 1 345px}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3a3f46"/><path d="M15.6 49.4 A19 19 0 0 1 39.5 17.6" fill="none" stroke="#ffb000" stroke-width="5" stroke-linecap="round"/><path d="M36.5 9.5 L51 13.8 L41.6 25.2 Z" fill="#ffb000" stroke="#ffb000" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="36" r="12.5" fill="#d9dcdf"/><path d="M29 36 L36 29" stroke="#3a3f46" stroke-width="4" stroke-linecap="round"/></svg><span class="wm" aria-label="xl3mode"><b>xl3</b>mode</span><h1>LCXL3 Mode Editor</h1><button class="info" type="button" title="LCXL3 Mode Editor, __BUILD__" aria-label="Version: __BUILD__" data-icon="info"></button></div>
-  <button id="bOpen" type="button">Open modes (.syx or .zip)</button>
-  <button id="bProj" type="button" title="Shows what each control drives in the MPC project and its saved value. When the controller is connected, those values are also sent to it, so its screen and LEDs start where the project is. The project file itself is never changed.
-Also takes a MIDI Learn map (.xmm) from the MPC's Midi Learn folder: then the side panel names the Q-Link a control moves.">Load MPC project (.xpj)</button>
+  <span class="sp"></span>
+  <div class="zone z-mpc zrow" role="group" aria-label="MPC project">
+  <span class="zl"><span data-icon="music"></span>MPC</span>
+  <button id="bProj" type="button" class="primary" title="Load an MPC project (.xpj). Shows what each control drives in the MPC project and its saved value. When the controller is connected, those values are also sent to it, so its screen and LEDs start where the project is. The project file itself is never changed.
+Also takes a MIDI Learn map (.xmm) from the MPC's Midi Learn folder: then the side panel names the Q-Link a control moves.">Load project</button>
   <button id="bLatest" class="ico" type="button" hidden aria-label="Load the latest MPC project" title="Load the latest MPC project: the newest project in your MPC projects folder, the folder the sync script copies the MPC’s projects into. The first time, it asks which folder that is. After that the editor watches the folder: a newer save loads by itself." data-icon="refresh"></button>
   <button id="bDir" class="ico" type="button" hidden title="Choose the MPC projects folder" aria-label="Choose the MPC projects folder" data-icon="folderOpen"></button>
-  <input id="fSyx" class="hid" type="file" accept=".syx,.zip" multiple tabindex="-1" aria-hidden="true">
   <input id="fProj" class="hid" type="file" accept=".xpj,.xmm" tabindex="-1" aria-hidden="true">
-  <span class="sp"></span>
-  <button id="bSaveOne" type="button">Save this mode</button>
-  <button id="bSaveAll" type="button" class="primary">Save all modes</button>
+  </div>
+  <div class="zone z-files zrow" role="group" aria-label="Files">
+  <span class="zl"><span data-icon="folderOpen"></span>Files</span>
+  <button id="bOpen" class="primary" type="button" title="Open modes: .syx files, or a .zip with a whole set. You can also drag files onto the editor.">Open / Import</button>
+  <input id="fSyx" class="hid" type="file" accept=".syx,.zip" multiple tabindex="-1" aria-hidden="true">
+  <button id="bSaveOne" type="button" title="Save the selected mode as a .syx file">Export mode</button>
+  <button id="bSaveAll" type="button" title="Save all 15 modes in one .zip file">Export set</button>
+  </div>
 </header>
 <div class="bar" id="devbar">
-  <span class="t">Controller</span><span class="dot" id="dDot"></span><span id="dState">Not connected</span>
+  <div class="zone z-lp zrow" role="group" aria-label="Launch Control XL 3">
+  <span class="zl"><span class="dot" id="dDot"></span><span id="dState">Not connected</span></span><span class="sp"></span>
   <button id="bConn" type="button" class="pulse">Connect</button>
   <button id="bSet" class="ico" type="button" aria-expanded="false" aria-controls="settings" title="MIDI ports, Follow mode and Auto sleep" aria-label="MIDI ports, Follow mode and Auto sleep" data-icon="settings"></button><button id="bSleep" class="ico" type="button" disabled aria-pressed="false" title="Sleep: dim all the controller’s lights until you touch a control (or click again)." aria-label="Sleep: dim the controller’s lights" data-icon="moon"></button>
+<button id="bFocus" class="ico" type="button" title="Full screen: modes, controls and side panel (Esc leaves)" aria-label="Full screen" data-icon="maximize"></button>
+  </div>
   <div id="settings" class="pop" role="dialog" aria-label="Editor and connection" hidden><div class="pop-h"><h3>Editor &amp; connection</h3><span class="badge" id="connBadge">Not connected</span></div><div id="connPorts" class="ports" hidden><label for="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI in</label><select id="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI out</label><select id="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode.">Mode switch</label><select id="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode."></select></div><p class="hint" id="connHint">Connect the controller to choose its MIDI ports.</p><div id="connChips"></div></div>
   
-  <span class="sep"></span>
-  <button id="bReadAll" type="button" disabled title="Read all 15 slots from the controller into the editor">Read all</button>
+  <div class="zone z-lp zrow" role="group" aria-label="Read from the controller">
+  <span class="zl"><span data-icon="download"></span>Read</span>
   <button id="bReadOne" type="button" disabled title="Read the selected mode’s slot from the controller">Read slot</button>
-  <button id="bSendOne" type="button" disabled title="Send this mode to its slot on the controller">Send mode</button>
-  <button id="bSendAll" type="button" disabled title="Send all 15 modes to the controller (slots that already hold the same mode are skipped)">Send all</button>
+  <button id="bReadAll" type="button" disabled title="Read all 15 slots from the controller into the editor">Read all</button>
+  </div>
+  <div class="zone z-send zrow" role="group" aria-label="Send to the controller">
+  <span class="zl"><span data-icon="exportFile"></span>Send</span>
+  <button id="bSendOne" class="primary" type="button" disabled title="Send this mode to its slot on the controller">Send mode</button>
+  <button id="bSendAll" type="button" disabled title="Send all 15 modes to the controller (slots that already hold the same mode are skipped)">Send set</button>
   <button id="bUndo" type="button" disabled title="Undo last send: put back what was in the slots before the last send">Undo send</button>
-  <button id="bFocus" class="ico" type="button" title="Full screen: modes, controls and side panel (Esc leaves)" aria-label="Full screen" data-icon="maximize"></button>
+  </div>
 </div>
 <div id="status" role="status" aria-live="polite"></div>
 <div id="updateBar" class="update-bar" hidden role="status"><span>A new version of xl3mode is ready.</span><button id="bUpdate" type="button" class="primary">Update now</button></div>
 <button id="bUnfocus" class="ico" type="button" title="Leave full screen (Esc)" aria-label="Leave full screen" data-icon="minimize"></button>
 <main>
-  <nav id="pages" aria-label="Mode select"></nav>
-  <section aria-label="Controller surface"><div class="pagetools" id="ptools"></div><div class="devwrap"><div id="device"></div></div></section>
-  <aside id="insp" aria-label="Selected control"></aside>
+  <nav id="pages" class="zone z-modes" aria-label="Mode select"></nav>
+  <section aria-label="Controller surface"><div class="pagetools zone z-edit" id="ptools" role="group" aria-label="Mode tools"></div><div class="devwrap"><div id="device"></div></div></section>
+  <aside id="insp" class="zone z-edit" aria-label="Selected control"></aside>
 </main>
 <dialog id="dlg" aria-labelledby="dlgH"><h2 id="dlgH"></h2><p id="dlgT"></p><div class="btns" id="dlgB"></div></dialog>
 <script id="icons">
@@ -317,6 +374,11 @@ Also takes a MIDI Learn map (.xmm) from the MPC's Midi Learn folder: then the si
         moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
         layout: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/>',
         music: '<circle cx="8" cy="18" r="4"/><path d="M12 18V2l7 4"/>', // Lucide music-2 (xd500's play-a-note button; "note" above is a file)
+        // for rigmap (2026-12-16)
+        arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+        zoomIn: '<circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/>',
+        zoomOut: '<circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="8" x2="14" y1="11" y2="11"/>',
+        cable: '<path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z"/><path d="M17 21v-2"/><path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10"/><path d="M21 21v-2"/><path d="M3 5V3"/><path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z"/><path d="M7 5V3"/>',
       };
       root.icon = (name, cls = '') =>
         `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
@@ -620,6 +682,225 @@ function createMockTransport({ ports = [], onSend = null } = {}) {
   return mock;
 }
 return { MidiCore, createPacer, norm7, norm14, createPickup, createMockTransport };
+})();
+</script>
+<script id="ui">
+/* The house drop-down lists, from 80smaster's ui.js: every <select> keeps its value and its "change" event, but shows
+   our own list. The mouse wheel changes a list only after you clicked it. enhanceSelect() is used by the page too. */
+const enhanceSelect = (() => {
+// ---- the popup: one, shared by every list ----
+const picker = (() => {
+  const pop = Object.assign(document.createElement('div'), { className: 'fp-pop', hidden: true });
+  const search = Object.assign(document.createElement('input'), { type: 'text', placeholder: 'Type to find', spellcheck: false, autocomplete: 'off' });
+  search.setAttribute('aria-label', 'Find in the list');
+  const list = Object.assign(document.createElement('div'), { className: 'fp-list', tabIndex: -1 });
+  list.setAttribute('role', 'listbox');
+  pop.append(search, list);
+  document.body.append(pop);
+  let owner = null, onPick = null, items = [], heads = [], hl = -1, typed = '', typedAt = 0;
+  const FIND_FROM = 10;   // lists with more choices than this get the find field
+
+  const visible = () => items.filter((el) => !el.hidden);
+  function highlight(el, scroll) {
+    items.forEach((x) => x.classList.toggle('hl', x === el));
+    hl = el ? items.indexOf(el) : -1;
+    if (el && scroll) el.scrollIntoView({ block: 'nearest' });
+  }
+  function filter() {
+    const t = search.value.trim().toLowerCase();
+    let first = null;
+    for (const el of items) {
+      el.hidden = t !== '' && !el.textContent.toLowerCase().includes(t);
+      if (!el.hidden && !first) first = el;
+    }
+    for (const h of heads) h.hidden = !h._items.some((el) => !el.hidden);   // a group heading only with something under it
+    list.querySelector('.fp-empty')?.remove();
+    if (!first) list.append(Object.assign(document.createElement('div'), { className: 'fp-empty', textContent: 'Nothing with that name.' }));
+    highlight(t ? first : items.find((x) => x.classList.contains('cur')), true);
+  }
+  function place() {
+    if (!owner) return;
+    if (!owner.isConnected) return close();
+    const r = owner.getBoundingClientRect();
+    const w = Math.max(r.width, 240);
+    const below = innerHeight - r.bottom - 12, above = r.top - 12;
+    const h = Math.min(420, Math.max(below, above));
+    const head = search.hidden ? 8 : 52;
+    pop.style.width = `${w}px`;
+    pop.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left))}px`;
+    list.style.maxHeight = `${h - head}px`;
+    if (below >= Math.min(300, above)) { pop.style.top = `${r.bottom + 4}px`; pop.style.bottom = ''; }
+    else { pop.style.top = ''; pop.style.bottom = `${innerHeight - r.top + 4}px`; }
+  }
+  function close(refocus) {
+    if (!owner) return;
+    pop.hidden = true;
+    owner.classList.remove('open');
+    owner.setAttribute('aria-expanded', 'false');
+    if (refocus && owner.isConnected) owner.focus();
+    owner = null;
+  }
+  function choose(el) {
+    if (!el) return;
+    const f = onPick, v = el.dataset.value;
+    close(true);
+    f(v);
+  }
+  // choices: [{ value, text, title, group }] ; group = the heading it sits under, or ''
+  function open(btn, choices, value, pickFn) {
+    if (owner === btn) return close(true);
+    close();
+    owner = btn; onPick = pickFn;
+    const find = choices.length > FIND_FROM;
+    search.hidden = !find;
+    list.style.paddingTop = find ? '' : '4px';
+    btn.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    list.replaceChildren();
+    items = []; heads = [];
+    let group = null, head = null;
+    for (const c of choices) {
+      if (c.group && c.group !== group) {
+        head = Object.assign(document.createElement('div'), { className: 'fp-group', textContent: c.group });
+        head._items = []; heads.push(head); list.append(head);
+      }
+      group = c.group;
+      const el = Object.assign(document.createElement('div'), { className: 'fp-item', textContent: c.text });
+      el.dataset.value = c.value;
+      el.setAttribute('role', 'option');
+      if (c.title) el.title = c.title;
+      if (c.disabled) el.classList.add('off');
+      if (c.value === value) { el.classList.add('cur'); el.setAttribute('aria-selected', 'true'); }
+      if (c.group) head._items.push(el);
+      list.append(el);
+      items.push(el);
+    }
+    search.value = '';
+    const host = btn.closest('dialog[open]') || document.body;   // a modal dialog sits on top: the list goes in with it
+    if (pop.parentNode !== host) host.append(pop);
+    pop.hidden = false;
+    place();
+    const cur = items.find((x) => x.dataset.value === value);
+    highlight(cur, false);
+    if (cur) list.scrollTop = cur.offsetTop - list.clientHeight / 2 + cur.offsetHeight / 2;
+    if (find) search.focus(); else list.focus();
+  }
+  list.addEventListener('pointermove', (e) => { const el = e.target.closest('.fp-item'); if (el && !el.classList.contains('hl') && !el.classList.contains('off')) highlight(el, false); });
+  list.addEventListener('click', (e) => { const el = e.target.closest('.fp-item'); if (el && !el.classList.contains('off')) choose(el); });
+  search.addEventListener('input', filter);
+  const keys = (e) => {
+    const vis = visible().filter((x) => !x.classList.contains('off'));
+    const at = vis.indexOf(items[hl]);
+    const move = (n) => { e.preventDefault(); if (vis.length) highlight(vis[Math.min(vis.length - 1, Math.max(0, at + n))], true); };
+    if (e.key === 'ArrowDown') move(1);
+    else if (e.key === 'ArrowUp') move(-1);
+    else if (e.key === 'PageDown') move(10);
+    else if (e.key === 'PageUp') move(-10);
+    else if (e.key === 'Home' && e.target === list) move(-vis.length);
+    else if (e.key === 'End' && e.target === list) move(vis.length);
+    else if (e.key === 'Enter' || (e.key === ' ' && e.target === list)) { e.preventDefault(); choose(items[hl]); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }   // only the list closes, not the dialog under it
+    else if (e.key === 'Tab') close();
+    else if (e.target === list && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // a short list without the find field: typing jumps to the first choice that starts with those letters
+      typed = (Date.now() - typedAt < 800 ? typed : '') + e.key.toLowerCase(); typedAt = Date.now();
+      const hit = vis.find((x) => x.textContent.toLowerCase().startsWith(typed)) || vis.find((x) => x.textContent.toLowerCase().includes(typed));
+      if (hit) highlight(hit, true);
+    }
+  };
+  search.addEventListener('keydown', keys);
+  list.addEventListener('keydown', keys);
+  document.addEventListener('pointerdown', (e) => { if (owner && !pop.contains(e.target) && !owner.contains(e.target)) close(); }, true);
+  document.addEventListener('scroll', (e) => { if (owner && !pop.contains(e.target)) place(); }, true);
+  addEventListener('resize', () => close());
+  return { open, close, isOpen: (btn) => owner === btn };
+})();
+
+// ---- every <select> becomes a button that opens the popup ----
+const SELECT = HTMLSelectElement.prototype;
+const VALUE = Object.getOwnPropertyDescriptor(SELECT, 'value');
+const INDEX = Object.getOwnPropertyDescriptor(SELECT, 'selectedIndex');
+
+function choicesOf(sel) {
+  return [...sel.options].map((o) => ({
+    value: o.value, text: o.textContent, title: o.title,
+    group: o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : '',
+    disabled: o.disabled || (o.parentElement.tagName === 'OPTGROUP' && o.parentElement.disabled),
+  }));
+}
+
+function enhanceSelect(sel) {
+  if (sel._pick || sel.multiple || sel.size > 1) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  if (sel.id) btn.id = sel.id + 'Btn';
+  const label = sel.getAttribute('aria-label') || sel.labels[0]?.textContent || '';
+  for (const l of [...sel.labels]) if (l.htmlFor) l.htmlFor = btn.id;   // a click on the label opens the list
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  const name = Object.assign(document.createElement('span'), { className: 'fp-name' });
+  btn.append(name);
+  sel._pick = btn;
+  sel.classList.add('fp-native');
+  sel.tabIndex = -1;
+  sel.after(btn);
+
+  // the button shows what the <select> holds: its classes, title, disabled state and the chosen text
+  const look = () => {
+    btn.className = 'fontpick ' + [...sel.classList].filter((c) => c !== 'fp-native').join(' ');
+    if (picker.isOpen(btn)) btn.classList.add('open');
+    if (sel.title) btn.title = sel.title; else btn.removeAttribute('title');
+    btn.disabled = sel.disabled;
+    btn.hidden = sel.hidden;
+  };
+  const sync = () => { const o = sel.options[INDEX.get.call(sel)]; name.textContent = o ? o.textContent : ''; if (label) btn.setAttribute('aria-label', label + ': ' + name.textContent); };
+  look(); sync();
+  new MutationObserver((recs) => {
+    if (recs.some((r) => r.type === 'attributes' && r.target === sel)) look();
+    sync();
+  }).observe(sel, { attributes: true, attributeFilter: ['class', 'title', 'disabled', 'hidden'], childList: true, subtree: true, characterData: true });
+  // the app sets .value or .selectedIndex: the button follows
+  Object.defineProperty(sel, 'value', { configurable: true, get() { return VALUE.get.call(this); }, set(v) { VALUE.set.call(this, v); sync(); } });
+  Object.defineProperty(sel, 'selectedIndex', { configurable: true, get() { return INDEX.get.call(this); }, set(v) { INDEX.set.call(this, v); sync(); } });
+
+  const pick = (v) => {
+    if (v === sel.value) return;
+    sel.value = v;
+    sel.dispatchEvent(new Event('input', { bubbles: true }));
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  // 'fp-open' lets a list fill itself only when it is opened (the rack lists, see lazyRackSelect in app.js)
+  const open = () => { sel.dispatchEvent(new Event('fp-open')); picker.open(btn, choicesOf(sel), sel.value, pick); };
+  btn.addEventListener('click', open);
+  btn.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open(); }
+  });
+  // the mouse wheel goes to the next or previous choice, on the list you clicked into (as the number fields in 80smaster)
+  let wheelSum = 0;
+  btn.addEventListener('wheel', (e) => {
+    if (picker.isOpen(btn) || btn.disabled || document.activeElement !== btn) return;
+    e.preventDefault();
+    wheelSum += e.deltaY || e.deltaX;
+    if (Math.abs(wheelSum) < 40) return;
+    sel.dispatchEvent(new Event('fp-open'));
+    const list = choicesOf(sel).filter((c) => !c.disabled).map((c) => c.value);
+    const i = Math.max(0, list.indexOf(sel.value));
+    const j = Math.min(list.length - 1, Math.max(0, i + (wheelSum > 0 ? 1 : -1)));
+    wheelSum = 0;
+    if (j !== i) pick(list[j]);
+  }, { passive: false });
+}
+
+// every list there is now, and every list the app makes later
+document.querySelectorAll('select').forEach(enhanceSelect);
+new MutationObserver((recs) => {
+  for (const r of recs) for (const n of r.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    if (n.tagName === 'SELECT') enhanceSelect(n);
+    else if (n.querySelector) n.querySelectorAll('select').forEach(enhanceSelect);
+  }
+}).observe(document.body, { childList: true, subtree: true });
+return enhanceSelect;
 })();
 </script>
 <script>
@@ -938,13 +1219,35 @@ function targetOf(v){ const k=ccKey(v,S.globalCh), tg=k&&TARGETS[k]; return tg&&
 function unit(o){ if(o.u==="vol") return o.v<=0?"−∞ dB":(40*Math.log10(o.v)+6).toFixed(1).replace("-","−")+" dB (estimated scale)";
   if(o.u==="pan"){ const d=Math.round((o.v-0.5)*100); return d===0?"centre":Math.abs(d)+(d<0?" left":" right"); }
   if(o.u==="sw") return o.v>=0.5?"on":"off"; return Math.round(o.v*100)+"% of range"; }
+/* ---- renaming in place: double-click, or hold (about half a second), on a mode's name ---- */
+// el is swapped for a field of the same size; Enter or leaving the field keeps the name, Escape puts the old one back.
+function inlineEdit(el,value,commit,o={}){
+  const i=document.createElement("input"); i.type="text"; i.maxLength=o.max||16; i.spellcheck=false; i.value=value; i.className=el.className; i.setAttribute("aria-label",o.label||"Mode name, at most 16 characters");
+  let done=false; const end=keep=>{ if(done) return; done=true; const v=o.raw?i.value.trim():dec1(enc1(i.value)); i.replaceWith(el); if(keep&&v!==value) commit(v); else el.focus&&el.focus(); };
+  for(const ev of ["pointerdown","click","dblclick"]) i.addEventListener(ev,e=>e.stopPropagation());
+  i.onkeydown=e=>{ e.stopPropagation(); if(e.key==="Enter"){ e.preventDefault(); end(true); } else if(e.key==="Escape"){ e.preventDefault(); end(false); } };
+  i.onblur=()=>end(true); el.replaceWith(i); i.focus(); i.select(); return i; }
+// Hold or double-click on el calls fn. key tells two clicks apart when el is drawn anew in between (the mode list).
+const HOLD_MS=450; let lastTap={key:null,t:0}, heldFired=false;
+function renameGesture(el,key,fn){
+  let timer=0;
+  el.addEventListener("pointerdown",e=>{ if(e.button!==0) return; heldFired=false; const now=Date.now();
+    if(lastTap.key===key&&now-lastTap.t<400){ lastTap={key:null,t:0}; e.preventDefault(); heldFired=true; setTimeout(fn,0); return; }
+    lastTap={key,t:now}; clearTimeout(timer); timer=setTimeout(()=>{ heldFired=true; lastTap={key:null,t:0}; fn(); },HOLD_MS); });
+  for(const ev of ["pointerup","pointerleave","pointercancel"]) el.addEventListener(ev,()=>clearTimeout(timer));
+}
+function renameMode(i){ const p=pages[i]; return v=>{ p.name=v; p.dirty=true; renderPages(); say("Mode "+(i+1)+" is now called “"+v+"”."); }; }
+
 function renderPages(){
-  const nav=$("pages"); nav.innerHTML="<h2>Mode Select</h2>";
+  const nav=$("pages"); nav.innerHTML='<h2 class="zl">'+icon("list")+"Mode Select</h2>";
   pages.forEach((p,i)=>{ const b=document.createElement("button"); b.type="button"; b.setAttribute("aria-current",i===cur);
-    b.innerHTML='<span class="n"></span><span class="t"></span>'+(p.dirty?'<span class="d" title="edited: not yet sent to the controller or saved to a file">●</span>':"");
+    b.innerHTML='<span class="n"></span><span class="t"></span>'+(p.dirty?'<span class="d" role="img" aria-label="edited" title="Edited: not yet sent to the controller or saved to a file"></span>':"");
     b.querySelector(".n").textContent=i+1; b.querySelector(".t").textContent=p.name||"(unnamed)";
     if(onDefault) b.setAttribute("aria-current","false");
-    b.onclick=()=>{cur=i; onDefault=false; render(); followMode();}; nav.appendChild(b); });
+    b.title="Mode "+(i+1)+": “"+(p.name||"(unnamed)")+"”";
+    const ren=()=>{ const t=b.querySelector(".t"); if(t&&t.isConnected) inlineEdit(t,p.name,renameMode(i)); };
+    renameGesture(b,"m"+i,ren); b.onkeydown=e=>{ if(e.key==="F2"){ e.preventDefault(); ren(); } };
+    b.onclick=()=>{ if(heldFired){ heldFired=false; return; } cur=i; onDefault=false; render(); followMode(); }; nav.appendChild(b); });
   { const b=document.createElement("button"); b.type="button"; b.className="dflt"; b.setAttribute("aria-current",onDefault); b.title="The controller’s built-in default mode. It can be selected but not read, edited or cleared.";
     b.innerHTML='<span class="n">16</span><span class="t">Mode 16 [Default]</span>'; b.onclick=()=>{ onDefault=true; render(); followMode(); }; nav.appendChild(b); }
   const extra=(text,fn)=>{ const b=document.createElement("button"); b.type="button"; b.className="mini"; b.textContent=text; b.onclick=fn; nav.appendChild(b); };
@@ -958,8 +1261,8 @@ function ctlButton(id){
   const k=kind(id), v=view(t); if(!v.type) b.classList.add("off");
   const tv=targetOf(v), key=ccKey(v,S.globalCh), lv=key!=null&&live[key]!=null?live[key]:null, shown=lv!=null?lv:tv;
   if(k==="enc"){ const s=document.createElement("span"); s.className="knob"; if(shown!=null) s.style.setProperty("--rot",(shown/127*270-135)+"deg"); b.appendChild(s); const l=document.createElement("span"); l.className="led"; paint(l,v.type?v.col:0); if(shown!=null&&!v.ledOff) l.style.opacity=(0.55+0.45*shown/127).toFixed(2); b.appendChild(l); }
-  else if(k==="fad"){ const s=document.createElement("span"); s.className="fader"+(lv==null?" ghost":""); s.style.setProperty("--pos",(shown!=null?(1-shown/127)*82:41)+"px");
-    if(tv!=null){ const m=document.createElement("span"); m.className="tmark"+(lv!=null&&Math.abs(lv-tv)<=1?" ok":""); m.style.top=((1-tv/127)*82+10)+"px"; m.title="Put the fader here to match the MPC project ("+tv+")"; s.appendChild(m); }
+  else if(k==="fad"){ b.classList.add("fad"); const s=document.createElement("span"); s.className="fader"+(lv==null?" ghost":""); s.style.setProperty("--p",shown!=null?1-shown/127:.5);
+    if(tv!=null){ const m=document.createElement("span"); m.className="tmark"+(lv!=null&&Math.abs(lv-tv)<=1?" ok":""); m.style.setProperty("--p",1-tv/127); m.title="Put the fader here to match the MPC project ("+tv+")"; s.appendChild(m); }
     b.appendChild(s); }
   else { const s=document.createElement("span"); s.className="pad"; const st=document.createElement("span"); st.className="strip"; for(const x of [v.type?v.col:0,v.type?v.on:0]){ const i=document.createElement("i"); paint(i,x); st.appendChild(i);} s.appendChild(st); b.appendChild(s); }
   const lab=getLabel(p,id), l=document.createElement("span"); l.className="lab"+(lab.trim()?"":" empty"); l.textContent=lab.slice(0,LABEL_MAX).trim()||"no label"; b.appendChild(l);
@@ -993,8 +1296,7 @@ function pick(id,add){
 }
 function renderDevice(){
   const p=pg(), pt=$("ptools");
-  pt.innerHTML='<label for="iName">Mode name</label><input id="iName" type="text" maxlength="16" spellcheck="false"><span class="sp"></span><label for="iAllCh">Move to channel</label><select id="iAllCh"><option value="">–</option></select><button id="bRevert" class="ico" type="button" title="Revert mode" aria-label="Revert mode">'+icon("rotateCcw")+'</button><button id="bUp" class="ico" type="button" title="Move mode up" aria-label="Move mode up">'+icon("up")+'</button><button id="bDown" class="ico" type="button" title="Move mode down" aria-label="Move mode down">'+icon("down")+'</button><button id="bClr" class="ico" type="button" title="Clear mode: set every control to Off, with no label" aria-label="Clear mode">'+icon("eraser")+'</button><button id="bDefLay" class="ico" type="button" title="Default settings: the settings of Mode 16 [Default] on this mode’s own channel (knobs CC 13–36, faders CC 5–12, buttons CC 37–52, Mode 16’s LED colours; mode 11 → channel 11)" aria-label="Default settings from Mode 16">'+icon("layout")+'</button>';
-  $("iName").value=p.name; $("iName").oninput=e=>{ p.name=dec1(enc1(e.target.value)); touch(); };
+  pt.innerHTML='<button id="bDefLay" type="button" title="Default settings: the settings of Mode 16 [Default] on this mode’s own channel (knobs CC 13–36, faders CC 5–12, buttons CC 37–52, Mode 16’s LED colours; mode 11 → channel 11)">Default settings</button><label for="iAllCh">Move to channel</label><select id="iAllCh"><option value="">–</option></select><span class="sp"></span><button id="bRevert" class="ico" type="button" title="Revert mode" aria-label="Revert mode">'+icon("rotateCcw")+'</button><button id="bUp" class="ico" type="button" title="Move mode up" aria-label="Move mode up">'+icon("up")+'</button><button id="bDown" class="ico" type="button" title="Move mode down" aria-label="Move mode down">'+icon("down")+'</button><button id="bClr" class="ico" type="button" title="Clear mode: set every control to Off, with no label" aria-label="Clear mode">'+icon("eraser")+'</button>';
   for(let c=1;c<=16;c++) $("iAllCh").add(new Option(c,c));
   $("iAllCh").onchange=e=>{ if(!e.target.value) return; const c=+e.target.value-1; for(const f of p.frames) for(const t of f.toks) if(t.t==="ctl"&&t.p.length&&t.p[0]!==12){ t.p[3]=(t.p[3]&0xf0)|c; t.p[4]&=~64; } touch(); renderDevice(); renderInsp(); say("Every control in this mode now sends on channel "+(c+1)+"."); };
   $("bRevert").onclick=()=>{ const o=mk({name:p.src,data:p.orig}); pages[cur]=o; render(); say("Mode restored to how it was when it was opened."); };
@@ -1027,11 +1329,13 @@ function patchSurface(){
     ov.className=nv.className; ov.title=nv.title; ov.firstChild.replaceChildren(...nv.firstChild.childNodes);
   }
 }
+// The scale beside the faders: nine lines, long and short in turn, between every two faders (as printed on the controller).
+const TICKS='<svg class="ticks" aria-hidden="true">'+[1,2,3,4,5,6,7].map(g=>[...Array(9)].map((_,k)=>{ const w=k%2?6:10; return '<rect x="'+g*12.5+'%" y="'+(26+k*18)+'" width="'+w+'" height="1.5" fill="#b9bcc2" transform="translate(-'+w/2+')"/>'; }).join("")).join("")+'</svg>';
 function renderSurface(){
   const dv=$("device"); dv.innerHTML="";
   const p=pg();
   [0x10,0x18,0x20,0x28,0x30,0x38].forEach((base,r)=>{ const row=document.createElement("div"); row.className="drow"+(r===3||r===4?" gap":"");
-    const cells=document.createElement("div"); cells.className="cells"; for(let i=0;i<8;i++) cells.appendChild(ctlButton(base+i)); row.appendChild(cells); dv.appendChild(row); });
+    const cells=document.createElement("div"); cells.className="cells"; if(r===3) cells.innerHTML=TICKS; for(let i=0;i<8;i++) cells.appendChild(ctlButton(base+i)); row.appendChild(cells); dv.appendChild(row); });
 }
 function swatches(host,ts,idx,labelText,full){
   const f=document.createElement("div"); f.className="f"; const k=document.createElement("span"); k.className="k"; k.textContent=labelText; f.appendChild(k);
@@ -1045,14 +1349,18 @@ function swatches(host,ts,idx,labelText,full){
 function field(host,label,id,el){ const f=document.createElement("div"); f.className="f"; const l=document.createElement("label"); l.htmlFor=id; l.textContent=label; el.id=id; f.append(l,el); host.appendChild(f); return el; }
 function numIn(v,max){ const n=document.createElement("input"); n.type="number"; n.min=0; n.max=max; n.value=v; return n; }
 function check(host,label,id,on,fn,mixed){ const l=document.createElement("label"); l.className="chk"; l.htmlFor=id; const c=document.createElement("input"); c.type="checkbox"; c.id=id; c.checked=!!on; c.indeterminate=!!mixed; c.onchange=()=>fn(c.checked); l.append(c,document.createTextNode(label)); host.appendChild(l); }
+// The panel is built anew after every change: a drop-down list that had the focus keeps it (for the keys and the mouse wheel).
 function renderInsp(){
+  const f=document.activeElement, k=f&&f.classList.contains("fontpick")&&f.closest("#insp")?f.id:""; drawInsp();
+  if(k){ $("insp").querySelectorAll("select").forEach(enhanceSelect); const el=$(k); if(el) el.focus({preventScroll:true}); } }
+function drawInsp(){
   const a=$("insp"), p=pg(); a.innerHTML="";
   const ids=selIds().filter(id=>findCtl(p,id)); if(!ids.length) return;
   const ts=ids.map(id=>findCtl(p,id)), vs=ts.map(view), one=ids.length===1, id0=ids[0], t=ts[0], v=vs[0];
   const MIX={}, same=f=>{ const x=f(vs[0]); return vs.every(w=>f(w)===x)?x:MIX; };
   const k=kind(id0), names={enc:"Encoder",fad:"Fader",btn:"Button"}, plural={enc:"encoders",fad:"faders",btn:"buttons"};
   const row=k==="enc"?["top","middle","bottom"][(id0-0x10)>>3]+" row ":k==="btn"?["upper","lower"][(id0-0x30)>>3]+" row ":"";
-  const h=document.createElement("h2"); h.textContent=one?names[k]+" · "+row+((id0&7)+1):ids.length+" "+plural[k]+" selected"; a.appendChild(h);
+  const h=document.createElement("h2"); h.className="zl"; h.style.marginBottom="10px"; h.textContent=one?names[k]+" · "+row+((id0&7)+1):ids.length+" "+plural[k]+" selected"; a.appendChild(h);
   const again=()=>{ touch(); renderDevice(); renderInsp(); }, clamp=(x,m)=>Math.max(0,Math.min(m,x|0));
   const each=fn=>{ ts.forEach((tt,i)=>fn(tt,ids[i])); again(); };
   const mixOpt=(sel,val)=>{ if(val===MIX){ sel.add(new Option("— mixed —",""),0); sel.value=""; } else sel.value=val; };
@@ -1163,7 +1471,7 @@ function idb(mode,fn){ return new Promise((ok,no)=>{ const r=indexedDB.open("lcx
   r.onsuccess=()=>{ try{ const t=r.result.transaction("kv",mode), q=fn(t.objectStore("kv")); t.oncomplete=()=>ok(q&&q.result); t.onerror=()=>no(t.error); }catch(e){ no(e); } }; }); }
 async function dirAllowed(d){ const o={mode:"read"}; return (await d.queryPermission(o))==="granted"||(await d.requestPermission(o))==="granted"; }
 async function pickDir(){ try{ const d=await showDirectoryPicker({id:"mpc-projects",mode:"read",startIn:projDir||"documents"}); if(projDir!==d){ latestTime=0; latestSeen=""; follow(false); } projDir=d; try{ await idb("readwrite",s=>s.put(d,"projDir")); }catch(e){} dirTitle(); return d; }
-  catch(e){ if(e.name!=="AbortError") say("This browser does not allow folder access here ("+e.message+"). Open xl3mode.html directly in Chrome, or use Load MPC project.",true); return null; } }
+  catch(e){ if(e.name!=="AbortError") say("This browser does not allow folder access here ("+e.message+"). Open xl3mode.html directly in Chrome, or use Load project.",true); return null; } }
 function dirTitle(){ const t=projDir?"MPC projects folder: “"+projDir.name+"”. Click to choose another.":"Choose the MPC projects folder"; $("bDir").title=t; $("bDir").setAttribute("aria-label",t); }
 async function newestXpj(d,path=""){ let best=null;
   for await(const [n,h] of d.entries()){ if(n.startsWith(".")) continue;
@@ -1318,7 +1626,7 @@ function bindPorts(){
   clearInterval(dev.poll); if(dw) dev.poll=setInterval(()=>{ try{ dev.daw.send([0xB7,30,0]); }catch(e){} },1000);
   // SysEx replies go to the ask() waiting for them (MidiCore); any control touched wakes a sleeping controller; knob and button CCs show on the surface.
   if(dev.inp) midi.listen(dev.inp,d=>{ if(d[0]>=0x80&&d[0]<0xF0){ lastTouch=Date.now(); if(sleeping) wake(); } if((d[0]&0xF0)===0xB0&&d.length>=3) liveValue(((d[0]&15)+1)+":"+d[1],d[2]); });
-  const ok=!!(dev.inp&&dev.out); $("dDot").classList.toggle("on",ok); $("dState").textContent=ok?"Connected":"No Launch Control XL 3 port found"; devButtons(); connBadge(); if(setOpen) renderSettings();
+  const ok=!!(dev.inp&&dev.out); $("dDot").classList.toggle("on",ok); $("dState").textContent=ok?"Launch Control XL 3":"No Launch Control XL 3 found"; devButtons(); connBadge(); if(setOpen) renderSettings();
   if(ok&&pushPending&&!busy){ pushPending=false; setTimeout(()=>guard(async()=>say("Controller connected. "+await pushValues())),300); }
 }
 function listPorts(){
@@ -1419,7 +1727,7 @@ async function pushValues(){
   if(!msgs.length) return onFad?"Only faders use these CCs: move them to their marks by hand.":"None of the modes use these CCs, so no values were sent.";
   return "Sent "+msgs.length+" value"+(msgs.length>1?"s":"")+" to the controller."+(onFad?" Move the faders to their marks by hand.":"");
 }
-$("bSaveOne").textContent="Save this mode ("+(HOSTED?".zip":".syx")+")"; $("bSaveAll").textContent="Save all modes (.zip)";
+if(HOSTED) $("bSaveOne").title="Save the selected mode in a .zip file";
 if(HOSTED){ $("bConn").disabled=true; $("bConn").classList.remove("pulse"); $("dState").textContent="Only available in the local copy of the editor"; }
 loadBackup();
 const WEBAPP=!HOSTED&&/^https?:$/.test(location.protocol);
@@ -1486,7 +1794,7 @@ function renderSettings(){ const f=document.activeElement, k=f&&f.closest&&f.clo
 function placeSettings(){ const r=$("bSet").getBoundingClientRect(), p=$("settings"); p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+"px"; p.style.top=(r.bottom+8)+"px"; }
 function showSettings(on){ setOpen=on; $("settings").hidden=!on; const b=$("bSet"); b.setAttribute("aria-expanded",String(on)); hideTip(); if(on){ renderSettings(); placeSettings(); } }
 $("bSet").onclick=()=>showSettings(!setOpen);
-document.addEventListener("pointerdown",e=>{ if(setOpen&&!e.target.closest("#settings,#bSet")) showSettings(false); });
+document.addEventListener("pointerdown",e=>{ if(setOpen&&!e.target.closest("#settings,#bSet,.fp-pop")) showSettings(false); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&setOpen&&!$("dlg").open){ showSettings(false); $("bSet").focus(); } });
 addEventListener("resize",()=>{ if(setOpen) placeSettings(); });
 $("connChips").addEventListener("click",e=>{ const c=e.target.closest(".chip"); if(!c) return; const k=c.dataset.k; S[k]=!S[k]; lastTouch=Date.now();
