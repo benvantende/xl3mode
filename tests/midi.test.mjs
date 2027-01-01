@@ -12,7 +12,7 @@ const midiCore = part(/<script id="midi-core">\n([\s\S]*?)\n<\/script>/, '<scrip
 const core = part(/\/\*CORE-START\*\/([\s\S]*?)\/\*CORE-END\*\//, 'CORE');
 const midiPart = part(/\/\*MIDI-START\*\/([\s\S]*?)\/\*MIDI-END\*\//, 'MIDI');
 const blank = html.slice(html.indexOf('function blankPayload'), html.indexOf('async function swapSet'));
-const X = new Function(`${midiCore}\n${core}\n${blank}\n${midiPart}\nreturn { isDin, isDaw, isMain, xdSelect, blankMode, setLabel, MidiCore, createMockTransport, PRE, parseSyx, emitSyx,
+const X = new Function(`${midiCore}\n${core}\n${blank}\n${midiPart}\nreturn { xdMessage, isDin, isDaw, isMain, xdSelect, blankMode, setLabel, MidiCore, createMockTransport, PRE, parseSyx, emitSyx,
   emitFrames, signature, view, kind, isMain, isDaw, dawInput, modeVal, slotOf, readMode, writeFrames, ccMessages, sendPaced };`)();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -189,4 +189,12 @@ test('XD programs: bank select and program change on channel 9', () => {
 test('ports: a DIN port is never taken for the main or the DAW port', () => {
   for (const n of ['LCXL3 1 DIN', 'LCXL3 1 DIN Out 2', 'LCXL3 1 DIN OUT2']) assert.deepEqual([X.isDin(n), X.isDaw(n), X.isMain(n)], [true, false, false], n);
   assert.deepEqual(['LCXL3 1 MIDI', 'LCXL3 1 DAW', 'Other DIN'].map(X.isDin), [false, false, false]);
+});
+
+test('messages from the XD: knobs, bank and program, only on its channel', () => {
+  const names = { 34: 'VCO 1 Pitch' };
+  assert.deepEqual(X.xdMessage([0xb8, 34, 90], 9, names), { cc: 34, v: 90 });
+  assert.deepEqual(X.xdMessage([0xb8, 32, 2], 9, names), { bank: 2 });
+  assert.deepEqual(X.xdMessage([0xc8, 51], 9, names), { pc: 51 });
+  for (const d of [[0xb8, 63, 5], [0xb0, 34, 90], [0x98, 60, 100], [0xf8]]) assert.equal(X.xdMessage(d, 9, names), null);
 });

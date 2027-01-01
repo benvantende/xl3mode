@@ -268,7 +268,21 @@ Change programs in this list, not on the XD: the editor can't see what you choos
 - The values are the ones **saved in the file**. Saved a sound under a new name on the XD? Update the library (in xd500, with the XD connected to that computer), then load the file again.
 - The place in the library must be the place on the XD: program 012 in the list selects 012. A single program (`.mnlgxdprog`) or a sound pack only shows its values.
 - Selecting a program drops changes you haven't saved on the XD, as when you turn its program knob. Loading a file never changes the program.
-- The editor doesn't follow the XD's own knobs.
+- The editor follows the XD's own knobs only if they come back to the controller, as below.
+
+**With an MPC in between** (controller > MPC > XD): the MPC passes on knobs, but may block program changes. If the XD doesn't switch, choose the program on the XD and the same one in the list.
+
+**Follow the knobs you turn on the XD.** They have to travel back: XD > MPC > the controller's **MIDI In** > the editor.
+
+1. Connect the MPC's **MIDI Out A** to the controller's **MIDI In**.
+2. On the controller, turn **Merge** off for your XD mode (**Shift** + **Mode**). With Merge on, the messages would go round in a circle.
+3. On the XD, turn on **MIDI Tx CC**.
+4. On the MPC, add a second MIDI track: input the XD, channel 9, monitoring on, output **MIDI Out A**. The track that goes from the controller to the XD must listen to the controller only, not to all inputs.
+5. In the editor, connect the controller and turn a knob on the XD.
+
+**You should see** the message "Following the XD", and the value of that control moves along. The knob on the controller goes on from there; for a fader the arrows move.
+
+If the sound jumps when you touch a knob on the XD, set its **Knob Mode** to **Catch** or **Scale** (in its Global Edit settings).
 
 ## 9. Follow mode and Mode 16
 
