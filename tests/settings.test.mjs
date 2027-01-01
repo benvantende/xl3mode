@@ -47,7 +47,7 @@ test("project values for Global controls are sent on the Global MIDI channel", (
 });
 
 test("settings: defaults, and a save survives a round trip through JSON", () => {
-  assert.deepEqual(X.defaultSettings(), { v: 1, globalCh: 1, follow: true });
+  assert.deepEqual(X.defaultSettings(), { v: 1, globalCh: 1, follow: true, mpc: false, xd: false, opz: false });
   const s = X.defaultSettings(); s.globalCh = 9; s.follow = false;
   assert.deepEqual(X.normSettings(JSON.parse(JSON.stringify({ v: 1, settings: s })).settings), s);
 });
@@ -55,7 +55,7 @@ test("settings: defaults, and a save survives a round trip through JSON", () => 
 test("settings: an old session without them, or damaged values, fall back to the defaults", () => {
   assert.deepEqual(X.normSettings(undefined), X.defaultSettings());
   const n = X.normSettings({ globalCh: 40, follow: false, led: 2.5, autoSleep: false, routing: [{ port: "DIN 1" }], thru: true });
-  assert.deepEqual(n, { v: 1, globalCh: 1, follow: false });
+  assert.deepEqual(n, { v: 1, globalCh: 1, follow: false, mpc: false, xd: false, opz: false });
 });
 
 test("the mode settings records (below 0x40) survive a round trip unchanged; routing is not among them", () => {
@@ -82,4 +82,21 @@ test("feature controls: the Global MIDI channel is asked for, read and set (DAW 
   assert.equal(X.featReply([0xB6, 112, 76]), null, "screen brightness is not kept");
   assert.equal(X.featReply([0xB7, 100, 0]), null);
   for (const [k, v] of [["globalCh", 9]]) assert.deepEqual(X.featReply(X.featSet(k, v)), { k, v });
+});
+
+test("extras: off for a new user, and switched on they survive a round trip", () => {
+  const d = X.defaultSettings();
+  assert.deepEqual([d.mpc, d.xd, d.opz], [false, false, false]);
+  const n = X.normSettings(JSON.parse(JSON.stringify({ ...d, mpc: true, opz: true, xd: "yes" })));
+  assert.deepEqual([n.mpc, n.xd, n.opz], [true, false, true]);
+});
+
+test("extras: each one brings only its own names", () => {
+  const t = { "9:43": [{ s: "Track 1 Volume", v: 0.5 }] }, from = (ch, cc, on) => (X.ccTarget(t, ch, cc, { "1:7": 3 }, null, on) || {}).from;
+  const off = { mpc: false, xd: false, opz: false };
+  for (const [ch, cc] of [[9, 43], [5, 3], [1, 7]]) assert.equal(from(ch, cc, off), undefined);
+  assert.equal(from(9, 43, { ...off, xd: true }), "xd");
+  assert.equal(from(9, 43, { ...off, mpc: true, xd: true }), "mpc");
+  assert.equal(from(1, 7, { ...off, mpc: true }), "qlink");
+  assert.equal(from(5, 3, { ...off, opz: true }), "opz");
 });

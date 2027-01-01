@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="2027-01-01 16:05">
+<meta name="app-version" content="2027-01-01 16:12">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>xl3mode · LCXL3 Mode Editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%233a3f46%22/%3E%3Cpath%20d%3D%22M15.6%2049.4%20A19%2019%200%200%201%2039.5%2017.6%22%20fill%3D%22none%22%20stroke%3D%22%23ffb000%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M36.5%209.5%20L51%2013.8%20L41.6%2025.2%20Z%22%20fill%3D%22%23ffb000%22%20stroke%3D%22%23ffb000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2236%22%20r%3D%2212.5%22%20fill%3D%22%23d9dcdf%22/%3E%3Cpath%20d%3D%22M29%2036%20L36%2029%22%20stroke%3D%22%233a3f46%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
@@ -74,7 +74,7 @@ header .ico{align-self:stretch;min-width:36px}
 .wm{font:800 23px/1 Montserrat,var(--sans);letter-spacing:-.5px;color:var(--ink)}
 .wm b{font-weight:700;color:var(--accent)}
 header h1{font-size:13px;font-weight:500;color:#dfe3e9;margin:0 0 0 2px;letter-spacing:.02em;white-space:nowrap}
-@media (max-width:1260px){header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}   /* room for the MPC, XD and Files areas in one row; screen readers keep the heading */
+@media (max-width:1260px){body.allzones header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}   /* room for the MPC, XD and Files areas in one row; screen readers keep the heading */
 .info{border:0;background:none;padding:2px;color:#dfe3e9;cursor:help;display:inline-flex}
 .info:hover,.info:focus-visible{color:var(--ink);background:none}
 .info .ic{width:15px;height:15px}
@@ -90,6 +90,8 @@ header h1{font-size:13px;font-weight:500;color:#dfe3e9;margin:0 0 0 2px;letter-s
 .badge{font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .badge.on{color:var(--ok);border-color:#2f6b40}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;min-height:32px}
+.xh{margin:10px 0 4px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+.srow+.srow{margin-top:7px}
 .srow .lbl{font-size:13px;min-width:0}
 .srow .sub{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
 .chip{min-width:60px;padding:3px 10px;border-radius:13px;background:#0d0e10;font:500 12.5px/1.5 var(--mono);text-align:center;white-space:nowrap;user-select:none}
@@ -248,9 +250,9 @@ dialog .btns{display:grid;gap:8px}
 </head>
 <body>
 <header>
-  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3a3f46"/><path d="M15.6 49.4 A19 19 0 0 1 39.5 17.6" fill="none" stroke="#ffb000" stroke-width="5" stroke-linecap="round"/><path d="M36.5 9.5 L51 13.8 L41.6 25.2 Z" fill="#ffb000" stroke="#ffb000" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="36" r="12.5" fill="#d9dcdf"/><path d="M29 36 L36 29" stroke="#3a3f46" stroke-width="4" stroke-linecap="round"/></svg><span class="wm" aria-label="xl3mode"><b>xl3</b>mode</span><h1>LCXL3 Mode Editor</h1><button class="info" type="button" title="LCXL3 Mode Editor, version 2027-01-01 16:05" aria-label="Version: version 2027-01-01 16:05" data-icon="info"></button></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3a3f46"/><path d="M15.6 49.4 A19 19 0 0 1 39.5 17.6" fill="none" stroke="#ffb000" stroke-width="5" stroke-linecap="round"/><path d="M36.5 9.5 L51 13.8 L41.6 25.2 Z" fill="#ffb000" stroke="#ffb000" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="36" r="12.5" fill="#d9dcdf"/><path d="M29 36 L36 29" stroke="#3a3f46" stroke-width="4" stroke-linecap="round"/></svg><span class="wm" aria-label="xl3mode"><b>xl3</b>mode</span><h1>LCXL3 Mode Editor</h1><button class="info" type="button" title="LCXL3 Mode Editor, version 2027-01-01 16:12" aria-label="Version: version 2027-01-01 16:12" data-icon="info"></button></div>
   <span class="sp"></span>
-  <div class="zone z-mpc zrow" role="group" aria-label="MPC project">
+  <div id="zMpc" class="zone z-mpc zrow" hidden role="group" aria-label="MPC project">
   <span class="zl"><span data-icon="music"></span>MPC</span>
   <button id="bProj" type="button" class="primary" title="Load an MPC project (.xpj). Shows what each control drives in the MPC project and its saved value. When the controller is connected, those values are also sent to it, so its screen and LEDs start where the project is. The project file itself is never changed.
 Also takes a MIDI Learn map (.xmm) from the MPC's Midi Learn folder: then the side panel names the Q-Link a control moves.">Load project</button>
@@ -258,7 +260,7 @@ Also takes a MIDI Learn map (.xmm) from the MPC's Midi Learn folder: then the si
   <button id="bDir" class="ico" type="button" hidden title="Choose the MPC projects folder" aria-label="Choose the MPC projects folder" data-icon="folderOpen"></button>
   <input id="fProj" class="hid" type="file" accept=".xpj,.xmm" tabindex="-1" aria-hidden="true">
   </div>
-  <div class="zone z-xd zrow" role="group" aria-label="Minilogue XD">
+  <div id="zXd" class="zone z-xd zrow" hidden role="group" aria-label="Minilogue XD">
   <span class="zl"><span data-icon="sliders"></span>XD</span>
   <button id="bXd" type="button" class="primary" title="Load an XD library: a minilogue xd library (.mnlgxdlib), for example the one from xd500, or a single program (.mnlgxdprog). Then pick the program you play in the list above the controller, in a mode on channel 9: the controls show its saved values, and the controller gets them too. The file is only read.">Load library</button>
   <input id="fXd" class="hid" type="file" accept=".mnlgxdlib,.mnlgxdprog,.mnlgxdpreset" tabindex="-1" aria-hidden="true">
@@ -275,10 +277,10 @@ Also takes a MIDI Learn map (.xmm) from the MPC's Midi Learn folder: then the si
   <div class="zone z-lp zrow" role="group" aria-label="Launch Control XL 3">
   <span class="zl"><span class="dot" id="dDot"></span><span id="dState">Not connected</span></span><span class="sp"></span>
   <button id="bConn" type="button" class="pulse">Connect</button>
-  <button id="bSet" class="ico" type="button" aria-expanded="false" aria-controls="settings" title="MIDI ports and Follow mode" aria-label="MIDI ports and Follow mode" data-icon="settings"></button>
+  <button id="bSet" class="ico" type="button" aria-expanded="false" aria-controls="settings" title="Settings: MIDI ports, Follow mode, and the extras for an Akai MPC, Minilogue XD and OP-Z" aria-label="Settings" data-icon="settings"></button>
 <button id="bBar" class="ico" type="button" aria-pressed="true" aria-label="Message bar" data-icon="notes"></button><button id="bFocus" class="ico" type="button" title="Full screen: modes, controls and side panel (Esc leaves)" aria-label="Full screen" data-icon="maximize"></button>
   </div>
-  <div id="settings" class="pop" role="dialog" aria-label="Editor and connection" hidden><div class="pop-h"><h3>Editor &amp; connection</h3><span class="badge" id="connBadge">Not connected</span></div><div id="connPorts" class="ports" hidden><label for="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI in</label><select id="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI out</label><select id="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode.">Mode switch</label><select id="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode."></select><label for="sXd" title="Where the editor selects the program you pick from an XD library: the XD has to be on one of the controller’s DIN outputs (MIDI Out or Out 2/Thru). Default: both. Choose one of them if another device on the other output reacts to program changes on channel 9, or No program change to choose programs on the XD yourself.">XD programs</label><select id="sXd" title="Where the editor selects the program you pick from an XD library: the XD has to be on one of the controller’s DIN outputs (MIDI Out or Out 2/Thru). Default: both. Choose one of them if another device on the other output reacts to program changes on channel 9, or No program change to choose programs on the XD yourself."></select></div><p class="hint" id="connHint">Connect the controller to choose its MIDI ports.</p><div id="connChips"></div></div>
+  <div id="settings" class="pop" role="dialog" aria-label="Editor and connection" hidden><div class="pop-h"><h3>Editor &amp; connection</h3><span class="badge" id="connBadge">Not connected</span></div><div id="connPorts" class="ports" hidden><label for="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI in</label><select id="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI out</label><select id="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode.">Mode switch</label><select id="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode."></select><label for="sXd" id="lXd" hidden title="Where the editor selects the program you pick from an XD library: the XD has to be on one of the controller’s DIN outputs (MIDI Out or Out 2/Thru). Default: both. Choose one of them if another device on the other output reacts to program changes on channel 9, or No program change to choose programs on the XD yourself.">XD programs</label><select id="sXd" hidden title="Where the editor selects the program you pick from an XD library: the XD has to be on one of the controller’s DIN outputs (MIDI Out or Out 2/Thru). Default: both. Choose one of them if another device on the other output reacts to program changes on channel 9, or No program change to choose programs on the XD yourself."></select></div><p class="hint" id="connHint">Connect the controller to choose its MIDI ports.</p><div id="connChips"></div></div>
   
   <div class="zone z-lp zrow" role="group" aria-label="Read from the controller">
   <span class="zl"><span data-icon="download"></span>Read</span>
@@ -1170,20 +1172,21 @@ async function readXdFile(d){
 }
 // What a CC on channel ch drives: the MPC project's own MIDI Learn first, then a Q-Link from the global MIDI Learn
 // map (.xmm; qinfo: the project's Q-Links, if one is loaded), then the OP-Z map (ch 5-8), then the Minilogue XD map (ch 9).
-function ccTarget(targets,ch,cc,xmm,qinfo){ const k=ch+":"+cc, tg=targets&&targets[k]; if(tg&&tg.length) return {from:"mpc",list:tg};
+// on: which extras are switched on; without it all of them.
+function ccTarget(targets,ch,cc,xmm,qinfo,on={mpc:true,xd:true,opz:true}){ if(!on.mpc) targets=xmm=null; const k=ch+":"+cc, tg=targets&&targets[k]; if(tg&&tg.length) return {from:"mpc",list:tg};
   const n=xmm&&xmm[k]; if(n) return {from:"qlink",n,s:qlinkText(n,qinfo)};
-  const s=opzLabel(ch,cc); if(s) return {from:"opz",s};
-  const x=xdLabel(ch,cc); return x?{from:"xd",s:x}:null; }
+  const s=on.opz&&opzLabel(ch,cc); if(s) return {from:"opz",s};
+  const x=on.xd&&xdLabel(ch,cc); return x?{from:"xd",s:x}:null; }
 
 /* Settings, saved with the session: the editor's own switch, and the controller's Global MIDI channel (for controls set
    to Global), which xl3mode reads when it connects (feature control). The controller's per-mode routing (Shift + Mode)
    has no MIDI message. */
-function defaultSettings(){ return {v:1,globalCh:1,follow:true}; }
+function defaultSettings(){ return {v:1,globalCh:1,follow:true,mpc:false,xd:false,opz:false}; }   // mpc, xd, opz: the extras, off until you switch them on
 // Anything missing or out of range falls back to its default, so an old or damaged session still loads.
 function normSettings(j){
   if(!j||typeof j!=="object") return defaultSettings();
   const int=(x,lo,hi,d)=>Number.isInteger(x)&&x>=lo&&x<=hi?x:d, bool=(x,d)=>typeof x==="boolean"?x:d;
-  return {v:1,globalCh:int(j.globalCh,1,16,1),follow:bool(j.follow,true)};
+  return {v:1,globalCh:int(j.globalCh,1,16,1),follow:bool(j.follow,true),mpc:bool(j.mpc,false),xd:bool(j.xd,false),opz:bool(j.opz,false)};
 }
 // The channel a control really uses: its own, or for "Global" the controller's Global MIDI channel (g, default 1).
 const chOf=(v,g)=>v.glob?(Number.isInteger(g)&&g>=1&&g<=16?g:1):v.ch;
@@ -1268,8 +1271,8 @@ function caption(t){ const v=view(t); if(!v.type) return "off"; const z=n=>Strin
 
 const live={};
 // The value a control should have: from the MPC project, or else from the XD program.
-function mpcTarget(v){ const k=ccKey(v,S.globalCh), tg=k&&TARGETS[k]; return tg&&tg.length?Math.round(tg[0].v*127):null; }
-function xdTarget(v){ const k=ccKey(v,S.globalCh); return k&&mpcTarget(v)==null&&XDV[k]!=null?XDV[k]:null; }
+function mpcTarget(v){ if(!S.mpc) return null; const k=ccKey(v,S.globalCh), tg=k&&TARGETS[k]; return tg&&tg.length?Math.round(tg[0].v*127):null; }
+function xdTarget(v){ if(!S.xd) return null; const k=ccKey(v,S.globalCh); return k&&mpcTarget(v)==null&&XDV[k]!=null?XDV[k]:null; }
 function targetOf(v){ const t=mpcTarget(v); return t!=null?t:xdTarget(v); }
 function unit(o){ if(o.u==="vol") return o.v<=0?"−∞ dB":(40*Math.log10(o.v)+6).toFixed(1).replace("-","−")+" dB (estimated scale)";
   if(o.u==="pan"){ const d=Math.round((o.v-0.5)*100); return d===0?"centre":Math.abs(d)+(d<0?" left":" right"); }
@@ -1307,7 +1310,7 @@ function renderPages(){
     b.innerHTML='<span class="n">16</span><span class="t">Mode 16 [Default]</span>'; b.onclick=()=>{ onDefault=true; render(); followMode(); }; nav.appendChild(b); }
   const extra=(text,fn)=>{ const b=document.createElement("button"); b.type="button"; b.className="mini"; b.textContent=text; b.onclick=fn; nav.appendChild(b); };
   extra("New empty set",()=>swapSet("Start a new empty set?",()=>{ pages=[...Array(15)].map((_,i)=>blankMode(i+1)); TARGETS={}; targetsFrom=""; QINFO=null; },"Started a new set of 15 empty modes."));
-  if(SAMPLE.length) extra("Load MPC example set",()=>swapSet("Load the MPC example set?",()=>{ pages=sortSet(SAMPLE.map(x=>({name:x.n,data:b64(x.d)}))).map(mk); TARGETS=EX_TARGETS; targetsFrom=EX_FROM; QINFO=EX_QINFO; if(Object.keys(EX_XMM).length){ XMM=EX_XMM; xmmFrom=EX_XMM_FROM; } },"Loaded the fixed MPC example set and its project values."));
+  if(SAMPLE.length&&S.mpc) extra("Load MPC example set",()=>swapSet("Load the MPC example set?",()=>{ pages=sortSet(SAMPLE.map(x=>({name:x.n,data:b64(x.d)}))).map(mk); TARGETS=EX_TARGETS; targetsFrom=EX_FROM; QINFO=EX_QINFO; if(Object.keys(EX_XMM).length){ XMM=EX_XMM; xmmFrom=EX_XMM_FROM; } },"Loaded the fixed MPC example set and its project values."));
   queueSession();
 }
 function ctlButton(id){
@@ -1375,7 +1378,7 @@ function renderDevice(){
 // Load library (top row) reads a library file made with xd500 or Korg's librarian; in a mode for the XD (channel 9) the
 // tools above the controller then have a list of its programs. Picking one shows its saved values and sends them to the controller, as for an MPC project.
 const XDKEY="lcxl3-xd";
-function isXdMode(p){ if(onDefault) return false; if(modeChannel(p)===XD_CH-1) return true;
+function isXdMode(p){ if(onDefault||!S.xd) return false; if(modeChannel(p)===XD_CH-1) return true;
   return p.frames.some(f=>f.toks.some(t=>{ if(t.t!=="ctl") return false; const v=view(t); return v.type===2&&!!xdLabel(chOf(v,S.globalCh),v.num); })); }
 function drawXd(p){
   const h=$("xdTools"); h.hidden=!XDLIB.list.length||!isXdMode(p); if(h.hidden) return;
@@ -1406,7 +1409,9 @@ function useXd(slot,pre="",select=false){
   const asked=select?selectOnXd():"";
   const send=()=>{ if(busy){ xdTimer=setTimeout(send,150); return; } guard(async()=>{ const m=await pushValues(xdTarget); say(asked?name.replace(/: $/,". ")+asked+m:name+m.charAt(0).toLowerCase()+m.slice(1)); }); };
   send(); }
+const OFF=(f,name)=>say("“"+f.name+"” is for the "+name+". Switch that on first, behind the gear.",true);
 async function readXd(f){
+  if(!S.xd) return OFF(f,"Minilogue XD");
   try{ say("Reading "+f.name+" …"); const list=await readXdFile(new Uint8Array(await f.arrayBuffer())), was=xdPicked();
     // a newer copy of the library: keep the program that was picked, also when it moved to another slot
     const same=was&&(list.find(x=>x.slot===was.slot&&x.name===was.name)||list.find(x=>x.name===was.name)), x=list.length===1?list[0]:same;
@@ -1501,16 +1506,17 @@ function drawInsp(){
     if(k==="enc") swatches(a,ts,1,"LED colour",false);
     if(k==="btn"){ swatches(a,ts,1,"LED colour when off (left half of the strip)",true); swatches(a,ts,2,"LED colour when on (right half)",true); }
   }
-  if(one&&v.type===2){ const f=document.createElement("div"); f.className="f"; const kk=document.createElement("span"); kk.className="k"; f.appendChild(kk);
-    const tc=ccTarget(TARGETS,chOf(v,S.globalCh),v.num,XMM,QINFO); kk.textContent=tc&&tc.from==="opz"?"OP-Z (built-in map)":tc&&tc.from==="xd"?"Minilogue XD (built-in map)":tc&&tc.from==="qlink"?"MPC Q-Link (MIDI Learn map"+(xmmFrom?" “"+xmmFrom+"”":"")+")":"In the MPC project";
+  const tc=one&&v.type===2?ccTarget(TARGETS,chOf(v,S.globalCh),v.num,XMM,QINFO,S):null;
+  if(one&&v.type===2&&(tc||S.mpc)){ const f=document.createElement("div"); f.className="f"; const kk=document.createElement("span"); kk.className="k"; f.appendChild(kk);
+    kk.textContent=tc&&tc.from==="opz"?"OP-Z (built-in map)":tc&&tc.from==="xd"?"Minilogue XD (built-in map)":tc&&tc.from==="qlink"?"MPC Q-Link (MIDI Learn map"+(xmmFrom?" “"+xmmFrom+"”":"")+")":"In the MPC project";
     if(tc&&tc.from==="mpc"){ const ul=document.createElement("ul"); ul.className="tg"; for(const o of tc.list){ const li=document.createElement("li"); li.textContent=o.s+" — "+Math.round(o.v*127)+" · "+unit(o); ul.appendChild(li);} f.appendChild(ul); }
     else if(tc){ const d=document.createElement("div"); d.textContent=tc.s; f.appendChild(d);
       if(tc.from==="xd"&&xdPicked()&&xdTarget(v)!=null){ const q=document.createElement("div"); q.className="note"; q.textContent="In “"+xdPicked().name+"”: "+xdValueText(v.num,xdTarget(v)); f.appendChild(q); }
-      if(targetsFrom&&tc.from==="opz"){ const q=document.createElement("div"); q.className="note"; q.textContent="Not assigned in "+targetsFrom+"."; f.appendChild(q); } }
+      if(S.mpc&&targetsFrom&&tc.from==="opz"){ const q=document.createElement("div"); q.className="note"; q.textContent="Not assigned in "+targetsFrom+"."; f.appendChild(q); } }
     else { const d=document.createElement("div"); d.textContent=v.glob&&v.num===102?"Unassigned filler (CC 102)":!targetsFrom?"No MPC project is loaded.":"Nothing is assigned to CC "+v.num+" on channel "+(v.glob?S.globalCh+" (the controller’s Global MIDI channel)":v.ch)+"."; f.appendChild(d); }
     a.appendChild(f); }
   if(one){ const r=document.createElement("div"); r.className="f"; r.innerHTML='<span class="k">Raw record</span><span class="raw"></span>'; r.querySelector(".raw").textContent=[0x40+t.p.length,t.id,...t.p].map(x=>x.toString(16).padStart(2,"0")).join(" "); a.appendChild(r); }
-  const n=document.createElement("p"); n.className="note"; n.textContent=(targetsFrom?"Targets and values come from "+targetsFrom+", as it was last saved. ":"Load an MPC project to see what each control drives. ")+(one?"Shift-click other controls to change several at once. ":"")+"Colours are a preview of the Novation palette."; a.appendChild(n); lockInsp();
+  const n=document.createElement("p"); n.className="note"; n.textContent=(!S.mpc?"":targetsFrom?"Targets and values come from "+targetsFrom+", as it was last saved. ":"Load an MPC project to see what each control drives. ")+(one?"Shift-click other controls to change several at once. ":"")+"Colours are a preview of the Novation palette."; a.appendChild(n); lockInsp();
 }
 function render(){ renderPages(); renderDevice(); renderInsp(); devButtons(); if(setOpen) renderSettings(); }
 function lockInsp(){ const a=$("insp"); a.classList.toggle("ro",onDefault); if(!onDefault) return;
@@ -1541,6 +1547,7 @@ async function place(list,skipped,what,at,clean){
   else { loadSet(list); say("Opened "+Math.min(n,15)+" mode"+(n>1?"s":"")+", replacing the previous set."+(n<15?" Slots "+(n+1)+"–15 are empty.":"")+over+skipped); }
 }
 async function readProject(f,label,extra){
+  if(!S.mpc) return OFF(f,"Akai MPC");
   try{ label=label||f.name; extra=extra||""; say("Reading "+label+" …");
     const txt=await new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text();
     const j=JSON.parse(txt.slice(txt.indexOf("{"))); TARGETS=projectTargets(j.data||j); QINFO=projectQLinks(j.data||j); targetsFrom=f.name; for(const k in live) if(!(k in XDV)) delete live[k]; render(); queueSession();
@@ -1555,6 +1562,7 @@ function xmmSummary(q){ const ks=Object.keys(q).sort((a,b)=>q[a]-q[b]); if(!ks.l
   return ks.length+" Q-Link"+(ks.length===1?"":"s")+" (Q-Link "+q[ks[0]]+(ks.length>1?"–"+q[ks[ks.length-1]]:"")+" on channel "+chs.join(", ")+")"; }
 function useXmm(name,x){ XMM=x.qlinks; xmmFrom=name; render(); queueSession(); return "MIDI Learn map “"+name+"”: "+xmmSummary(XMM)+"."; }
 async function readXmm(f){
+  if(!S.mpc) return OFF(f,"Akai MPC");
   try{ const x=parseXmm(await f.text());
     if(!x.assigned){ say("“"+f.name+"” has no MIDI Learn assignments"+(xmmFrom?"; still using “"+xmmFrom+"”":"")+".",true); return; }
     say("Loaded "+useXmm(f.name,x).replace(/^M/,"the M")); }
@@ -1613,8 +1621,10 @@ async function pickProject(){
   try{ const [h]=await showOpenFilePicker({id:"mpc-projects",startIn:projDir,types:[{description:"MPC project or MIDI Learn map",accept:{"application/octet-stream":[".xpj"],"application/xml":[".xmm"]}}]}); const f=await h.getFile(); /\.xmm$/i.test(f.name)?readXmm(f):readProject(f); }
   catch(e){ if(e.name!=="AbortError") $("fProj").click(); } }
 if(FS){ $("bLatest").hidden=false; $("bDir").hidden=false; $("bLatest").onclick=loadLatest; $("bDir").onclick=pickDir;
-  idb("readonly",s=>s.get("projDir")).then(async d=>{ if(!d) return; projDir=d; dirTitle();
-    if((await d.queryPermission({mode:"read"}))==="granted"){ const b=await newestXpj(d).catch(()=>null); if(b){ latestTime=b.f.lastModified; latestSeen=b.rel+"|"+b.f.lastModified; } follow(true); } }).catch(()=>{}); }
+  idb("readonly",s=>s.get("projDir")).then(async d=>{ if(!d) return; projDir=d; dirTitle(); await startWatch(); }).catch(()=>{}); }
+// Watches the folder from the last time, if Chrome still allows it and the MPC extra is on.
+async function startWatch(){ const d=projDir; if(!d||!S.mpc||watchTimer) return;
+    if((await d.queryPermission({mode:"read"}))==="granted"){ const b=await newestXpj(d).catch(()=>null); if(b){ latestTime=b.f.lastModified; latestSeen=b.rel+"|"+b.f.lastModified; } if(S.mpc) follow(true); } }
 $("bProj").onclick=pickProject; $("fProj").onchange=e=>{ const f=e.target.files[0]; if(f) (/\.xmm$/i.test(f.name)?readXmm(f):readProject(f)); e.target.value=""; };
 document.addEventListener("dragover",e=>e.preventDefault());
 document.addEventListener("drop",e=>{ e.preventDefault(); const fl=[...e.dataTransfer.files]; const x=fl.find(f=>/\.xpj$/i.test(f.name)), m=fl.find(f=>/\.xmm$/i.test(f.name)); const s=fl.filter(f=>/\.(syx|zip)$/i.test(f.name)); if(s.length) readFiles(s); if(m) readXmm(m); if(x) readProject(x);
@@ -1852,8 +1862,12 @@ const WEBAPP=!HOSTED&&/^https?:$/.test(location.protocol);
 if(WEBAPP&&navigator.requestMIDIAccess&&navigator.permissions) navigator.permissions.query({name:"midi",sysex:true}).then(p=>{ if(p.state==="granted") connect(true); }).catch(()=>{});
 S=loadSettings(); restoreXd();
 const restored=restoreSession();
+// A session from before the extras had switches: what was in use stays on.
+try{ const j=JSON.parse(localStorage.getItem(SKEY)||"null"); if(j&&(!j.settings||j.settings.mpc===undefined)){
+  S.mpc=!!(targetsFrom||xmmFrom); S.xd=XDLIB.list.length>0;
+  S.opz=pages.some(p=>p.frames.some(f=>f.toks.some(t=>{ if(t.t!=="ctl") return false; const v=view(t); return v.type===2&&!v.glob&&!!opzLabel(v.ch,v.num); }))); } }catch(e){}
 if(restored!==null){ sel=0x10; multi=[]; render(); say("Restored your last session"+(restored?" from "+restored.replace(/\./g,":").replace(/:(\d\d)$/,""):"")+". Edits not yet saved to a file are marked with a dot."); }
-else { pages=[...Array(15)].map((_,i)=>blankMode(i+1)); render(); say("Started with 15 empty modes. Open your own modes, or connect and read them from the controller"+(SAMPLE.length?", or load the MPC example set from the list on the left.":".")); }
+else { pages=[...Array(15)].map((_,i)=>blankMode(i+1)); render(); say("Started with 15 empty modes. Open your own, or connect and read them from the controller"+". Extras for Akai MPC, Minilogue XD and OP-Z: behind the gear."); }
 
 // Tooltips. Every element's title is shown in one floating card instead of the browser's own
 // tooltip: below the element, or above it near the bottom of the window, always inside the window.
@@ -1886,12 +1900,20 @@ function wakeOnce(dw){ if(!wakeLed) return; dw.send([0xB6,111,Math.round(wakeLed
    page moves; a click outside it or Esc closes it. Follow mode is a chip: click for the other choice. */
 const escH=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SPEC={
-  follow:{name:"Follow mode",sub:"The controller follows the mode you click",tip:"On: clicking a mode in the Mode Select list also switches the controller to that mode. Off: browse and edit modes in the editor without the controller changing, for example while you’re playing."}};
+  follow:{name:"Follow mode",sub:"The controller follows the mode you click",tip:"On: clicking a mode in the Mode Select list also switches the controller to that mode. Off: browse and edit modes in the editor without the controller changing, for example while you’re playing."},
+  mpc:{off:true,name:"Akai MPC",sub:"Projects, MIDI Learn and Q-Links",tip:"On: the MPC area at the top loads an MPC project, shows what each control drives in it, and sends the saved values to the controller."},
+  xd:{off:true,name:"Minilogue XD",sub:"Programs and names on channel 9",tip:"On: the XD area at the top loads a library of Korg Minilogue XD programs, and controls on channel 9 show the XD parameter they reach."},
+  opz:{off:true,name:"OP-Z names",sub:"Names on channels 5–8",tip:"On: controls on channels 5–8 show the Teenage Engineering OP-Z parameter they reach."}};
+// The extras switched on in the settings: their areas at the top, names and values. What was loaded for one is kept while it is off.
+function applyExtras(){
+  $("zMpc").hidden=!S.mpc; $("zXd").hidden=$("lXd").hidden=$("sXd").hidden=!S.xd; document.body.classList.toggle("allzones",S.mpc&&S.xd);
+  if(S.mpc){ if(FS) startWatch().catch(()=>{}); } else if(FS) follow(false);
+  if(!S.mpc&&!S.xd) pushPending=false; render(); }
 function srow(k){ const sp=SPEC[k], v=S[k]?"On":"Off";
-  return '<div class="srow"><span class="lbl">'+escH(sp.name)+'<span class="sub">'+escH(sp.sub)+'</span></span><button type="button" class="chip'+(S[k]?"":" chg")+'" data-k="'+k+'" aria-pressed="'+S[k]+'" aria-label="'+escH(sp.name)+'" title="'+escH(sp.name+": "+v+" (default On)\n"+sp.tip)+'">'+v+'</button></div>'; }
+  return '<div class="srow"><span class="lbl">'+escH(sp.name)+'<span class="sub">'+escH(sp.sub)+'</span></span><button type="button" class="chip'+(S[k]===!sp.off?"":" chg")+'" data-k="'+k+'" aria-pressed="'+S[k]+'" aria-label="'+escH(sp.name)+'" title="'+escH(sp.name+": "+v+" (default "+(sp.off?"Off":"On")+")\n"+sp.tip)+'">'+v+'</button></div>'; }
 function connBadge(){ const b=$("connBadge"), ok=!!(dev.inp&&dev.out); b.textContent=ok?"Connected":"Not connected"; b.className="badge"+(ok?" on":""); }
 function renderSettings(){ const f=document.activeElement, k=f&&f.closest&&f.closest("#connChips")?f.dataset.k:null;
-  $("connChips").innerHTML=srow("follow"); connBadge();
+  $("connChips").innerHTML=srow("follow")+'<h3 class="xh">Extras</h3>'+srow("mpc")+srow("xd")+srow("opz"); connBadge();
   if(k){ const el=$("connChips").querySelector('[data-k="'+k+'"]'); if(el) el.focus(); } }
 function placeSettings(){ const r=$("bSet").getBoundingClientRect(), p=$("settings"); p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+"px"; p.style.top=(r.bottom+8)+"px"; }
 function showSettings(on){ setOpen=on; $("settings").hidden=!on; const b=$("bSet"); b.setAttribute("aria-expanded",String(on)); hideTip(); if(on){ renderSettings(); placeSettings(); } }
@@ -1900,7 +1922,8 @@ document.addEventListener("pointerdown",e=>{ if(setOpen&&!e.target.closest("#set
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&setOpen&&!$("dlg").open){ showSettings(false); $("bSet").focus(); } });
 addEventListener("resize",()=>{ if(setOpen) placeSettings(); });
 $("connChips").addEventListener("click",e=>{ const c=e.target.closest(".chip"); if(!c) return; const k=c.dataset.k; S[k]=!S[k];
-  say(SPEC[k].name+" "+(S[k]?"on":"off")+"."); saveSettings(); renderSettings(); });
+  say(SPEC[k].name+" "+(S[k]?"on":"off")+"."); saveSettings(); if(SPEC[k].off) applyExtras(); else renderSettings(); placeSettings(); });
+applyExtras();
 // On connect, ask the controller for its Global MIDI channel.
 function syncFeatures(dw){ if(dw!==dev.daw) return; try{ wakeOnce(dw); dw.send(featAsk("globalCh")); }catch(e){} }
 // The controller reported a setting (an answer, or a change made on the controller itself).

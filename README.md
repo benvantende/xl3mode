@@ -2,7 +2,7 @@
 
 **LCXL3 Mode Editor**
 
-A browser-based editor for the custom modes of the **Novation Launch Control XL 3**, made for playing an **Akai MPC** with it (tested with an MPC Live III).
+A browser-based editor for the custom modes of the **Novation Launch Control XL 3**, with optional extras for playing an **Akai MPC** (tested with an MPC Live III), a **Korg Minilogue XD** or an **OP-Z** with it.
 
 Use it **online at [benvantende.github.io/xl3mode](https://benvantende.github.io/xl3mode/)** in Chrome or Edge, and install it as an app if you like: it then has its own window, works offline and updates itself. Or download the single file `xl3mode.html` and open it: there is nothing to install either way. Everything runs in your browser; your modes and projects are never uploaded.
 
@@ -30,6 +30,7 @@ Use it **online at [benvantende.github.io/xl3mode](https://benvantende.github.io
 - **Name Minilogue XD parameters.** A CC on channel 9 is shown as the Korg Minilogue XD parameter it reaches (`Minilogue XD (Ch 9) · Cutoff`), from Korg's MIDI implementation.
 - **Start from a Minilogue XD program.** Load an XD library (`.mnlgxdlib`) and pick a program: the controls show its saved values, the controller gets them too, and the XD switches to that program through the controller's DIN output. The XD doesn't have to be connected to the computer.
 - **Start a session in sync.** Loading a project also sends the saved values of every encoder and button assignment to the controller (as soon as it is connected). Faders get a mark showing where to put them.
+- **Optional extras.** Everything for the MPC, Minilogue XD and OP-Z is off until you switch it on behind the gear.
 - **Full screen:** one click gives the mode list, the controls and the side panel the whole screen.
 - **Save and open sets** as `.syx` files or as a timestamped `.zip` of all 15 modes. In Chrome and Edge the file dialog starts in the folder you used last (such as Google Drive/LCXL3). The session is kept in the browser between visits.
 - **Mode 16 [Default]** is shown read-only, with the CCs listed in Novation's user guide (CC 13–52 on channel 16).

@@ -69,6 +69,14 @@ The version is in the tooltip of the small **info** icon next to the title (top 
 
 The editor picks the MIDI ports for you, and you normally never touch them. They are behind the **gear** button next to Connect: click it to open a small panel with the three menus (**MIDI in**, **MIDI out** and **Mode switch**) and **Follow mode**. It floats over the page, so nothing moves; click outside it or press Esc to close it. Hover over a label to see what it is for. If the editor can't find the controller, the panel opens by itself; if the menus show only "Midi Through", the computer does not see the controller: see [Troubleshooting](#10-troubleshooting).
 
+**Extras.** xl3mode starts as a plain editor for the controller's modes. The same panel has a switch for each extra, all **Off** at first. The editor remembers what you switch on:
+
+- **Akai MPC:** the yellow MPC area at the top, with projects, MIDI Learn and Q-Links (part 8).
+- **Minilogue XD:** the pink XD area at the top, with the programs from your library, and the XD's parameter names on channel 9 (8.5).
+- **OP-Z names:** the parameter names of the Teenage Engineering OP-Z on channels 5–8.
+
+Switching an extra off hides it; what you loaded for it is kept.
+
 ## 4. Load what is on the controller
 
 The controller holds 15 modes of its own. Before changing anything, load them into the editor and keep a copy.
@@ -84,7 +92,7 @@ Keep that zip somewhere safe. It is your backup: whatever you do later, you can 
 
 ## 5. Find your way around
 
-Each area has its own colour: **MPC** yellow, **XD** pink, **Files** blue, the connection and **Read** teal, **Send** orange, **Mode Select** violet, and everything that edits the mode (the tools above the controller and the side panel) green.
+Each area has its own colour: **Files** blue, the connection and **Read** teal, **Send** orange, **Mode Select** violet, and everything that edits the mode (the tools above the controller and the side panel) green. With the extras on, **MPC** is yellow and **XD** pink.
 
 - **Mode Select (left):** the 15 modes. Click one to show it. Double-click a mode (or hold it, or press F2) to give it another name of at most 16 characters. A small yellow dot means it has changes that are not on the controller and not in a file yet. Sending the mode (when the read-back matches), saving it to a file, or reading it from the controller clears the dot.
 - **The controller (middle):** the 24 knobs, 8 faders and 16 buttons of the selected mode. Under each control:
@@ -151,7 +159,7 @@ The editor remembers your modes between visits, in this browser on this computer
 
 ## 8. Use it with an Akai MPC
 
-This part is optional. It explains how to play the MPC with the controller, and how the editor shows what each control does there.
+This part is optional. Switch on **Akai MPC** behind the **gear** first. It explains how to play the MPC with the controller, and how the editor shows what each control does there.
 
 ### 8.1 Connect the controller to the MPC
 
@@ -208,9 +216,9 @@ The editor only reads the project; it never changes it.
 
 **Q-Links and Submixes.** The MPC's Q-Links are not learned in the project but in a global **MIDI Learn map** (a `.xmm` file in the MPC's **Midi Learn** folder). To see which control moves which Q-Link, give the editor that map: click **Load project** and choose the `.xmm` file (or drag it onto the editor). The side panel then shows **MPC Q-Link**, for example **Q-Link 1**. With a project loaded too, it adds the project's Q-Link mode and what the Q-Link drives in Project mode, for example **Q-Link 1 · Screen mode (Project bank 1: Master Out · Volume — 78)**: in Screen mode the Q-Links follow the MPC's screen, so the Project-mode target is what they do on the Project Q-Link screen. The project's own MIDI Learn comes first, then the Q-Link, then the OP-Z names (channel 5–8), then the Minilogue XD names (channel 9). Submixes are marked, as in **Drums (Submix) · Send 1**, because a track can have the same name. A control set to Global CC 102 with nothing behind it shows **Unassigned filler (CC 102)**.
 
-**OP-Z tracks.** A control that sends a CC on channel 5–8 also shows which Teenage Engineering OP-Z parameter it reaches, from a map built into the editor: channel 5 is the OP-Z's Bass track, 6 Lead, 7 Arp and 8 Chord, and CC 1–18 are Param 1 and 2, Filter Cutoff and Resonance, Envelope Attack/Decay/Sustain/Release, LFO Depth/Rate/Destination/Shape, FX 1 and 2 Send, Pan, Level, Portamento and Note Style (for example **OP-Z Bass (Ch 5) · Filter Cutoff**). This works without an MPC project too. When a loaded project assigns the same channel and CC, the project's target is shown instead. The OP-Z map has no values, so nothing extra is sent to the controller.
+**OP-Z tracks.** With **OP-Z names** switched on behind the gear, a control that sends a CC on channel 5–8 also shows which Teenage Engineering OP-Z parameter it reaches, from a map built into the editor: channel 5 is the OP-Z's Bass track, 6 Lead, 7 Arp and 8 Chord, and CC 1–18 are Param 1 and 2, Filter Cutoff and Resonance, Envelope Attack/Decay/Sustain/Release, LFO Depth/Rate/Destination/Shape, FX 1 and 2 Send, Pan, Level, Portamento and Note Style (for example **OP-Z Bass (Ch 5) · Filter Cutoff**). This works without an MPC project too. When a loaded project assigns the same channel and CC, the project's target is shown instead. The OP-Z map has no values, so nothing extra is sent to the controller.
 
-**Korg Minilogue XD.** A control that sends a CC on channel 9 shows the Minilogue XD parameter it reaches, for example **Minilogue XD (Ch 9) · Cutoff**, under the heading **Minilogue XD (built-in map)**. Set the Minilogue XD to receive on channel 9 (its global MIDI settings). The project's own MIDI Learn and the Q-Links come first. To see the values of an XD program too, load an XD library (8.5).
+**Korg Minilogue XD.** With **Minilogue XD** switched on behind the gear, a control that sends a CC on channel 9 shows the Minilogue XD parameter it reaches, for example **Minilogue XD (Ch 9) · Cutoff**, under the heading **Minilogue XD (built-in map)**. Set the Minilogue XD to receive on channel 9 (its global MIDI settings). The project's own MIDI Learn and the Q-Links come first. To see the values of an XD program too, load an XD library (8.5).
 
 #### Faster: copy projects from the MPC over the network
 
@@ -253,6 +261,8 @@ Sending values only changes what the controller shows and sends from; it doesn't
 ### 8.5 Show the values of a Minilogue XD program
 
 For a mode that plays a Korg Minilogue XD (on channel 9), the editor can show the saved values of the program you play and put the controller's knobs there, so nothing jumps when you turn one. The XD itself doesn't have to be connected to the computer: the values come from a library file.
+
+Switch on **Minilogue XD** behind the **gear** first.
 
 1. **Get the library file.** Save the XD's programs in a library (`.mnlgxdlib`) with xd500 or Korg's librarian. To use it on another computer, copy it there, for example with Google Drive.
 2. Click **Load library** in the **XD** area at the top and choose the file. You can also drag it onto the editor.

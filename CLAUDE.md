@@ -45,6 +45,7 @@ node tools/build.mjs --example example/syx --project example/project.xpj --out m
 - Brand: logo mark + word mark **xl3mode** ("xl3" in the accent colour, Montserrat), then "LCXL3 Mode Editor" as tagline, top left. Logo mark: `brand/logo-mark.svg` (house style: dark tile, light shapes, one in the brand colour), with a copy inline in the header. Word mark: `brand/word-mark.svg`, made by `sh brand/make-brand.sh`.
 - Status messages come in with a small glow, stay calm gold for a few seconds, then fade to a quiet colour that stays readable (errors stay a soft red).
 
+- For a first-time user xl3mode is just a mode editor. Anything for another device is an extra (`S.mpc`, `S.xd`, `S.opz`; `SPEC`, `applyExtras`): off by default, switched on behind the gear, remembered.
 - Say "mode", not "page" (the controller's Page buttons are the exception).
 - Control captions read `CC13·CH01`: no spaces, two-digit numbers.
 - A set always has exactly 15 modes plus a read-only "Mode 16 [Default]". There is "Clear mode", no "Remove".
