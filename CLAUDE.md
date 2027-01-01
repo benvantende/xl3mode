@@ -39,7 +39,7 @@ node tools/build.mjs --example example/syx --project example/project.xpj --out m
 
 ## Conventions the owner has asked for
 
-- Look: shared with the owner's lpx64. Slate page (`--desk`), one colour per area (`.zone` + `.z-mpc/.z-files/.z-lp/.z-send/.z-modes/.z-edit`, which set `--c` and `--accent`), controller with 4 px corners. Button order and names follow lpx64. `<script id="ui">` (house drop-down lists, `enhanceSelect`) is the same as in lpx64: a list keeps its `<select>`, whose button has the id + `Btn`.
+- Look: shared with the owner's lpx64. Slate page (`--desk`), one colour per area (`.zone` + `.z-mpc/.z-xd/.z-files/.z-lp/.z-send/.z-modes/.z-edit`, which set `--c` and `--accent`), controller with 4 px corners. Button order and names follow lpx64. `<script id="ui">` (house drop-down lists, `enhanceSelect`) is the same as in lpx64: a list keeps its `<select>`, whose button has the id + `Btn`.
 - Faders: `.fader` with `--p` (0 = 127 at the top, 1 = 0 at the bottom); the cap is an SVG in `::after`, `.tmark` is the MPC project's place, `TICKS` the scale between the columns.
 - The mode name shows and is renamed only in Mode Select (`renameGesture`, `inlineEdit`, `renameMode`); no name above the controller.
 - Brand: logo mark + word mark **xl3mode** ("xl3" in the accent colour, Montserrat), then "LCXL3 Mode Editor" as tagline, top left. Logo mark: `brand/logo-mark.svg` (house style: dark tile, light shapes, one in the brand colour), with a copy inline in the header. Word mark: `brand/word-mark.svg`, made by `sh brand/make-brand.sh`.

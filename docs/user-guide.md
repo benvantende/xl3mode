@@ -84,7 +84,7 @@ Keep that zip somewhere safe. It is your backup: whatever you do later, you can 
 
 ## 5. Find your way around
 
-Each area has its own colour: **MPC** yellow, **Files** blue, the connection and **Read** teal, **Send** orange, **Mode Select** violet, and everything that edits the mode (the tools above the controller and the side panel) green.
+Each area has its own colour: **MPC** yellow, **XD** pink, **Files** blue, the connection and **Read** teal, **Send** orange, **Mode Select** violet, and everything that edits the mode (the tools above the controller and the side panel) green.
 
 - **Mode Select (left):** the 15 modes. Click one to show it. Double-click a mode (or hold it, or press F2) to give it another name of at most 16 characters. A small yellow dot means it has changes that are not on the controller and not in a file yet. Sending the mode (when the read-back matches), saving it to a file, or reading it from the controller clears the dot.
 - **The controller (middle):** the 24 knobs, 8 faders and 16 buttons of the selected mode. Under each control:
@@ -255,14 +255,14 @@ Sending values only changes what the controller shows and sends from; it doesn't
 For a mode that plays a Korg Minilogue XD (on channel 9), the editor can show the saved values of the program you play and put the controller's knobs there, so nothing jumps when you turn one. The XD itself doesn't have to be connected to the computer: the values come from a library file.
 
 1. **Get the library file.** Save the XD's programs in a library (`.mnlgxdlib`) with xd500 or Korg's librarian. To use it on another computer, copy it there, for example with Google Drive.
-2. Go to your mode for the XD. Above the controller, click **Load XD library** and choose the file. You can also drag it onto the editor.
-3. In the list next to it, pick the program you play on the XD. Type a few letters to find it.
+2. Click **Load library** in the **XD** area at the top and choose the file. You can also drag it onto the editor.
+3. Go to your mode for the XD (on channel 9; only those modes have the list). In the program list above the controller, pick the program you play on the XD. Type a few letters to find it.
 
 **You should see** an **XD** value under each control, and the message "sent N values to the controller". Put the faders at their arrows by hand, as in 8.4.
 
 Pick another program in the list each time you change programs on the XD. The editor remembers the library and the program.
 
-- The values are the ones **saved in the file**. Saved a sound under a new name on the XD? Update the library (in xd500, with the XD connected to that computer), then load the file again with the folder button.
+- The values are the ones **saved in the file**. Saved a sound under a new name on the XD? Update the library (in xd500, with the XD connected to that computer), then load the file again.
 - The editor doesn't choose the program on the XD, and doesn't follow the XD's own knobs.
 
 ## 9. Follow mode and Mode 16

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="2027-01-01 14:56">
+<meta name="app-version" content="2027-01-01 15:03">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>xl3mode · LCXL3 Mode Editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%233a3f46%22/%3E%3Cpath%20d%3D%22M15.6%2049.4%20A19%2019%200%200%201%2039.5%2017.6%22%20fill%3D%22none%22%20stroke%3D%22%23ffb000%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M36.5%209.5%20L51%2013.8%20L41.6%2025.2%20Z%22%20fill%3D%22%23ffb000%22%20stroke%3D%22%23ffb000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2236%22%20r%3D%2212.5%22%20fill%3D%22%23d9dcdf%22/%3E%3Cpath%20d%3D%22M29%2036%20L36%2029%22%20stroke%3D%22%233a3f46%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
@@ -20,7 +20,7 @@
   --desk:#3d434e; --bg:#15171a; --panel:#1e2125; --surface:#26292e; --line:#383c43;
   --ink:#e9eaec; --muted:#9a9fa8; --accent:#ffb000; --tip:#ff5c8a; --warn:#ff7a59; --ok:#6fd39a;
   /* one colour per area of the window (.zone), the same as in lpx64; the MPC has the yellow of lpx64's Library */
-  --c-files:#6cb2ff; --c-lp:#3fd8c6; --c-send:#ff9a4d; --c-modes:#b79bff; --c-mpc:#ffd05a; --c-edit:#8fd46a;
+  --c-files:#6cb2ff; --c-lp:#3fd8c6; --c-send:#ff9a4d; --c-modes:#b79bff; --c-mpc:#ffd05a; --c-xd:#ff86a8; --c-edit:#8fd46a;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
@@ -74,6 +74,7 @@ header .ico{align-self:stretch;min-width:36px}
 .wm{font:800 23px/1 Montserrat,var(--sans);letter-spacing:-.5px;color:var(--ink)}
 .wm b{font-weight:700;color:var(--accent)}
 header h1{font-size:13px;font-weight:500;color:#dfe3e9;margin:0 0 0 2px;letter-spacing:.02em;white-space:nowrap}
+@media (max-width:1260px){header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}   /* room for the MPC, XD and Files areas in one row; screen readers keep the heading */
 .info{border:0;background:none;padding:2px;color:#dfe3e9;cursor:help;display:inline-flex}
 .info:hover,.info:focus-visible{color:var(--ink);background:none}
 .info .ic{width:15px;height:15px}
@@ -150,7 +151,6 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 #iAllChBtn{width:auto;min-width:64px}
 #xdTools{display:flex;gap:5px;align-items:center;min-width:0}
 #xdTools[hidden]{display:none}
-#xdTools #bXd:not(.ico){font-size:13px;padding:5px 10px;min-height:33px}
 .pagetools #iXdBtn{flex:0 1 146px;width:146px}
 @media (min-width:1176px){#ptools:has(#iXd){flex-wrap:nowrap;white-space:nowrap}#ptools:has(#iXd) #bDefLay,#ptools:has(#iXd) label{flex:none}}   /* one row: the program list gives way */
 .devwrap{padding-bottom:46px}
@@ -234,7 +234,7 @@ dialog .btns{display:grid;gap:8px}
 @media (prefers-reduced-motion:reduce){.tip{transition:none}}
 /* the coloured areas of the window, as in lpx64 */
 .zone{--accent:var(--c);--muted:#bcc2c9;background:color-mix(in srgb,var(--c) 9%,#1b1e23);border:1px solid color-mix(in srgb,var(--c) 34%,#1b1e23);border-radius:10px}
-.z-files{--c:var(--c-files)} .z-lp{--c:var(--c-lp)} .z-send{--c:var(--c-send)} .z-modes{--c:var(--c-modes)} .z-mpc{--c:var(--c-mpc)} .z-edit{--c:var(--c-edit)}
+.z-files{--c:var(--c-files)} .z-lp{--c:var(--c-lp)} .z-send{--c:var(--c-send)} .z-modes{--c:var(--c-modes)} .z-mpc{--c:var(--c-mpc)} .z-xd{--c:var(--c-xd)} .z-edit{--c:var(--c-edit)}
 .zone button:where(:not(.fontpick,.primary,.light,.sw *,.grey *)){background:color-mix(in srgb,var(--c) 15%,#1c1f23);border-color:color-mix(in srgb,var(--c) 38%,#1c1f23);color:color-mix(in srgb,var(--c) 40%,#fff)}
 .zone button:where(:not(.fontpick,.primary)):hover:not(:disabled){border-color:var(--c)}
 .zone button.primary{color:#14110d}
@@ -248,7 +248,7 @@ dialog .btns{display:grid;gap:8px}
 </head>
 <body>
 <header>
-  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3a3f46"/><path d="M15.6 49.4 A19 19 0 0 1 39.5 17.6" fill="none" stroke="#ffb000" stroke-width="5" stroke-linecap="round"/><path d="M36.5 9.5 L51 13.8 L41.6 25.2 Z" fill="#ffb000" stroke="#ffb000" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="36" r="12.5" fill="#d9dcdf"/><path d="M29 36 L36 29" stroke="#3a3f46" stroke-width="4" stroke-linecap="round"/></svg><span class="wm" aria-label="xl3mode"><b>xl3</b>mode</span><h1>LCXL3 Mode Editor</h1><button class="info" type="button" title="LCXL3 Mode Editor, version 2027-01-01 14:56" aria-label="Version: version 2027-01-01 14:56" data-icon="info"></button></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3a3f46"/><path d="M15.6 49.4 A19 19 0 0 1 39.5 17.6" fill="none" stroke="#ffb000" stroke-width="5" stroke-linecap="round"/><path d="M36.5 9.5 L51 13.8 L41.6 25.2 Z" fill="#ffb000" stroke="#ffb000" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="36" r="12.5" fill="#d9dcdf"/><path d="M29 36 L36 29" stroke="#3a3f46" stroke-width="4" stroke-linecap="round"/></svg><span class="wm" aria-label="xl3mode"><b>xl3</b>mode</span><h1>LCXL3 Mode Editor</h1><button class="info" type="button" title="LCXL3 Mode Editor, version 2027-01-01 15:03" aria-label="Version: version 2027-01-01 15:03" data-icon="info"></button></div>
   <span class="sp"></span>
   <div class="zone z-mpc zrow" role="group" aria-label="MPC project">
   <span class="zl"><span data-icon="music"></span>MPC</span>
@@ -256,8 +256,12 @@ dialog .btns{display:grid;gap:8px}
 Also takes a MIDI Learn map (.xmm) from the MPC's Midi Learn folder: then the side panel names the Q-Link a control moves.">Load project</button>
   <button id="bLatest" class="ico" type="button" hidden aria-label="Load the latest MPC project" title="Load the latest MPC project: the newest project in your MPC projects folder, the folder the sync script copies the MPC’s projects into. The first time, it asks which folder that is. After that the editor watches the folder: a newer save loads by itself." data-icon="refresh"></button>
   <button id="bDir" class="ico" type="button" hidden title="Choose the MPC projects folder" aria-label="Choose the MPC projects folder" data-icon="folderOpen"></button>
-  <input id="fXd" class="hid" type="file" accept=".mnlgxdlib,.mnlgxdprog,.mnlgxdpreset" tabindex="-1" aria-hidden="true">
   <input id="fProj" class="hid" type="file" accept=".xpj,.xmm" tabindex="-1" aria-hidden="true">
+  </div>
+  <div class="zone z-xd zrow" role="group" aria-label="Minilogue XD">
+  <span class="zl"><span data-icon="sliders"></span>XD</span>
+  <button id="bXd" type="button" class="primary" title="Load an XD library: a minilogue xd library (.mnlgxdlib), for example the one from xd500, or a single program (.mnlgxdprog). Then pick the program you play in the list above the controller, in a mode on channel 9: the controls show its saved values, and the controller gets them too. The file is only read.">Load library</button>
+  <input id="fXd" class="hid" type="file" accept=".mnlgxdlib,.mnlgxdprog,.mnlgxdpreset" tabindex="-1" aria-hidden="true">
   </div>
   <div class="zone z-files zrow" role="group" aria-label="Files">
   <span class="zl"><span data-icon="folderOpen"></span>Files</span>
@@ -1368,19 +1372,16 @@ function renderDevice(){
   renderSurface();
 }
 /* ---- Minilogue XD programs ---- */
-// In a mode for the XD (channel 9) the tools above the controller have the XD's programs, from a library file made with
-// xd500 or Korg's librarian. Picking one shows its saved values and sends them to the controller, as for an MPC project.
-const XDKEY="lcxl3-xd", XD_TIP="Load XD library: a minilogue xd library (.mnlgxdlib), for example the one from xd500, or a single program (.mnlgxdprog). Then pick the program you play: the controls show its saved values, and the controller gets them too. The file is only read.";
+// Load library (top row) reads a library file made with xd500 or Korg's librarian; in a mode for the XD (channel 9) the
+// tools above the controller then have a list of its programs. Picking one shows its saved values and sends them to the controller, as for an MPC project.
+const XDKEY="lcxl3-xd";
 function isXdMode(p){ if(onDefault) return false; if(modeChannel(p)===XD_CH-1) return true;
   return p.frames.some(f=>f.toks.some(t=>{ if(t.t!=="ctl") return false; const v=view(t); return v.type===2&&!!xdLabel(chOf(v,S.globalCh),v.num); })); }
 function drawXd(p){
-  const h=$("xdTools"); h.hidden=!isXdMode(p); if(h.hidden) return;
-  const b=document.createElement("button"); b.type="button"; b.id="bXd"; b.title=XD_TIP; b.onclick=pickXdFile;
-  if(!XDLIB.list.length){ b.textContent="Load XD library"; h.append(b); return; }
+  const h=$("xdTools"); h.hidden=!XDLIB.list.length||!isXdMode(p); if(h.hidden) return;
   const s=document.createElement("select"); s.id="iXd"; s.setAttribute("aria-label","XD program"); s.title="XD program (from “"+XDLIB.file+"”): pick the one you play on the XD. The controls show its saved values and the controller gets them too; put the faders at their arrows.";
   s.add(new Option("XD program","")); for(const x of XDLIB.list) s.add(new Option(String(x.slot).padStart(3,"0")+" "+x.name,x.slot));
-  s.value=XDLIB.slot||""; s.onchange=()=>useXd(+s.value);
-  b.className="ico"; b.innerHTML=icon("folderOpen"); b.setAttribute("aria-label","Load XD library"); h.append(s,b);
+  s.value=XDLIB.slot||""; s.onchange=()=>useXd(+s.value); h.append(s);
 }
 const xdPicked=()=>XDLIB.list.find(x=>x.slot===XDLIB.slot);
 function setXdValues(){ const x=xdPicked(); XDV={}; if(x) for(const cc in x.v) XDV[XD_CH+":"+cc]=x.v[cc]; else XDLIB.slot=0; }
@@ -1607,7 +1608,7 @@ $("bProj").onclick=pickProject; $("fProj").onchange=e=>{ const f=e.target.files[
 document.addEventListener("dragover",e=>e.preventDefault());
 document.addEventListener("drop",e=>{ e.preventDefault(); const fl=[...e.dataTransfer.files]; const x=fl.find(f=>/\.xpj$/i.test(f.name)), m=fl.find(f=>/\.xmm$/i.test(f.name)); const s=fl.filter(f=>/\.(syx|zip)$/i.test(f.name)); if(s.length) readFiles(s); if(m) readXmm(m); if(x) readProject(x);
   const d=fl.find(f=>/\.mnlgxd(lib|prog|preset)$/i.test(f.name)); if(d) readXd(d); });
-$("fXd").onchange=e=>{ const f=e.target.files[0]; if(f) readXd(f); e.target.value=""; };
+$("bXd").onclick=pickXdFile; $("fXd").onchange=e=>{ const f=e.target.files[0]; if(f) readXd(f); e.target.value=""; };
 
 /*FILES-START*/
 // Saving and opening mode files (.syx, or a set as .zip). Where Chrome offers its file pickers, save and open
