@@ -49,7 +49,7 @@ An MPC `.xpj` file is gzip-compressed JSON. MIDI Learn assignments are in `data.
 
 ## Global settings (feature controls)
 
-The programmer's reference guide lists the controller's global settings as feature controls on channel 7 of the DAW port. Set one with `B6 <cc> <v>`; ask for it with the same message on channel 8, `B7 <cc> 00`; answers (and confirmations) come back as `B6 <cc> <v>`. All of these are kept after a power cycle. The editor asks for the Global MIDI channel and the LED brightness on connect and follows changes reported by the controller; it doesn't set any of them (except the LED brightness for Sleep).
+The programmer's reference guide lists the controller's global settings as feature controls on channel 7 of the DAW port. Set one with `B6 <cc> <v>`; ask for it with the same message on channel 8, `B7 <cc> 00`; answers (and confirmations) come back as `B6 <cc> <v>`. All of these are kept after a power cycle. The editor asks for the Global MIDI channel on connect and follows changes reported by the controller; it doesn't set any of them.
 
 | Setting | CC | Values | Controller's 1–10 level |
 |---|---|---|---|
@@ -64,6 +64,6 @@ How the controller's 1–10 levels map onto these ranges is not in the guide; th
 
 Confirmed on hardware (December 2026): asking on connect works; the controller answered Global MIDI channel, encoder curve, screen brightness and display timeout, and the values matched its menu.
 
-## LED brightness (Sleep)
+## LED brightness
 
-Novation's Launch Control XL 3 programmer's reference guide (version 1.0) lists the global LED brightness as feature control CC 111 (6Fh) on channel 7, sent to the DAW port: `B6 6F <0–127>`, 0 the minimum and 127 the maximum. It is non-volatile: the controller keeps it after a power cycle. Feature controls are enabled in standalone mode with `9F 0B 7F` (disable: `9F 0B 00`). The editor's Sleep button sends `9F 0B 7F` then `B6 6F 00`, and Wake sends `B6 6F 7F`. The Settings window's LED brightness (1–10) sends `B6 6F <n × 12.7, rounded>` (10 = 127), and Wake returns to that level. Confirmed on hardware: not yet.
+Novation's Launch Control XL 3 programmer's reference guide (version 1.0) lists the global LED brightness as feature control CC 111 (6Fh) on channel 7, sent to the DAW port: `B6 6F <0–127>`, 0 the minimum and 127 the maximum. It is non-volatile: the controller keeps it after a power cycle. Feature controls are enabled in standalone mode with `9F 0B 7F` (disable: `9F 0B 00`). Up to 1.5.1 the editor had a Sleep button that set it to 0; it was removed (2027-01-01). If such a version left the controller asleep, the editor sends the brightness once at the next connection (`wakeOnce`). Confirmed on hardware: not yet.

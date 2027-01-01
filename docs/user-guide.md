@@ -67,7 +67,7 @@ The version is in the tooltip of the small **info** icon next to the title (top 
 
 ![The controller row after connecting](images/02-connected.png)
 
-The editor picks the MIDI ports for you, and you normally never touch them. They are behind the **gear** button next to Connect: click it to open a small panel with the three menus (**MIDI in**, **MIDI out** and **Mode switch**), **Follow mode** and **Auto sleep**. It floats over the page, so nothing moves; click outside it or press Esc to close it. Hover over a label to see what it is for. If the editor can't find the controller, the panel opens by itself; if the menus show only "Midi Through", the computer does not see the controller: see [Troubleshooting](#10-troubleshooting).
+The editor picks the MIDI ports for you, and you normally never touch them. They are behind the **gear** button next to Connect: click it to open a small panel with the three menus (**MIDI in**, **MIDI out** and **Mode switch**) and **Follow mode**. It floats over the page, so nothing moves; click outside it or press Esc to close it. Hover over a label to see what it is for. If the editor can't find the controller, the panel opens by itself; if the menus show only "Midi Through", the computer does not see the controller: see [Troubleshooting](#10-troubleshooting).
 
 ## 4. Load what is on the controller
 
@@ -100,8 +100,7 @@ Each area has its own colour: **MPC** yellow, **Files** blue, the connection and
   - **Default settings** (left in the green row): copies the settings of **Mode 16 [Default]**, the controller's built-in default mode, into this mode, on the mode's own MIDI channel: knobs CC 13–36, faders CC 5–12, buttons CC 37–52, with Mode 16's LED colours and no labels. Mode 11 gets channel 11, mode 3 channel 3, and so on. Handy after clearing a mode, as a starting point. The mode keeps its name; Revert undoes it.
   - **Clear mode** (eraser): sets every control to **Off** (it sends nothing and its LEDs stay dark) and removes all labels. This changes the editor only: click **Send mode** to clear the mode on the controller too. Revert undoes it.
 - **The row under the title:** the connection (teal), then the buttons that read from (teal) and send to (orange) the controller: **Read slot**, **Read all**, **Send mode**, **Send set** and **Undo send**. Hover over a button for what it does exactly.
-- **Sleep** (moon, next to the gear): dims all the controller's lights, for example when you take a break. The button turns into a sun. Touch any knob, fader or button on the controller, or click the sun, and the lights wake at the controller's own **LED brightness** (read from it when it connects) (waking by touch works while the editor is open and connected). It also goes to sleep by itself after 5 minutes without a knob, fader or button moving; switch that off in the gear's panel (**Auto sleep**). The controller keeps this brightness setting even after it is switched off, so wake it here (or set the brightness on the controller itself).
-- **Message bar** (speech bubble, between Sleep and Full screen): shows or hides the bar with messages. The button is lit while the bar is shown; the editor remembers your choice. With the bar hidden you still see problems, in red, until the next message.
+- **Message bar** (speech bubble, between the gear and Full screen): shows or hides the bar with messages. The button is lit while the bar is shown; the editor remembers your choice. With the bar hidden you still see problems, in red, until the next message.
 - **Full screen** (the square-corners button in the same row): hides the title bar, the row under it and the message bar, so the mode list, the controls and the side panel get the whole screen. Only the controls scroll; the mode list and the side panel stay in place. Handy on the Chromebook next to the MPC. Press **Esc**, or the button in the top right corner, to go back.
 
 ## 6. Change a control and send it
@@ -169,7 +168,7 @@ The controller's USB goes to your computer (for the editor and its power). The M
    Repeat this for every mode you want to use with the MPC.
 3. On the MPC, check in its MIDI preferences that the MIDI input you used is switched on.
 
-**Why All, and not DIN 1.** The Output Port decides which sockets a mode sends from: **USB**, **DIN 1** (the **MIDI Out** socket), **DIN 2** (the **Out 2/Thru** socket) or **All** (all three). With **DIN 1** the MPC still works, but nothing goes over USB, so the editor gets no live values: no value pop-ups or fader pick-up marks, and touching a control doesn't wake the lights after Sleep. It looks as if the controller stopped working while the MPC is in fact getting everything. **All** feeds the MPC and the editor at the same time; the controller has no "USB + DIN 1" choice.
+**Why All, and not DIN 1.** The Output Port decides which sockets a mode sends from: **USB**, **DIN 1** (the **MIDI Out** socket), **DIN 2** (the **Out 2/Thru** socket) or **All** (all three). With **DIN 1** the MPC still works, but nothing goes over USB, so the editor gets no live values: no value pop-ups or fader pick-up marks. It looks as if the controller stopped working while the MPC is in fact getting everything. **All** feeds the MPC and the editor at the same time; the controller has no "USB + DIN 1" choice.
 
 **A second device on Out 2/Thru (for example an OP-Z).** You can control a second device from the same controller by connecting **Out 2/Thru** to its MIDI In:
 
