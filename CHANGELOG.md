@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- **Follow the XD's own knobs:** when the XD's messages come back to the controller's MIDI In (for example through an MPC), the values, the fader arrows and the controller's knobs move along.
 - **XD · Load library**, next to MPC: load a Korg Minilogue XD library (`.mnlgxdlib`) or a single program (`.mnlgxdprog`), then pick the program you play above the controller, in a mode on channel 9. The controls show its saved values, the encoders and buttons get them on the controller, and the faders get their arrows. The XD gets a program change through the controller's DIN outputs (choose which under **XD programs** in the gear panel).
 - **Mode channel** (was Move to channel) also works in an empty or cleared mode: pick a channel first, and every control you switch on starts on it. The list shows the mode's channel, and **Default settings** uses the one you chose.
 - **Sleep and Auto sleep are gone:** Sleep only dimmed the LEDs. If an older version left your controller dimmed, the editor puts its LED brightness back once, the next time it connects.

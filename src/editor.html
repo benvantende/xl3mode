@@ -1393,27 +1393,9 @@ function selectOnXd(){
   let ok=0; for(const o of outs) try{ for(const m of xdSelect(XD_CH,x.slot-1)) o.send(m); ok++; }catch(e){}
   return ok?"Asked the XD for program "+no+". ":"The program change could not be sent, so choose "+no+" on the XD yourself. "; }
 const xdPicked=()=>XDLIB.list.find(x=>x.slot===XDLIB.slot);
-function setXdValues(){ const x=xdPicked(); XDV={}; xdHeard.clear(); xdWait.clear(); if(x) for(const cc in x.v) XDV[XD_CH+":"+cc]=x.v[cc]; else XDLIB.slot=0; }
+function setXdValues(){ const x=xdPicked(); XDV={}; if(x) for(const cc in x.v) XDV[XD_CH+":"+cc]=x.v[cc]; else XDLIB.slot=0; }
 function storeXd(){ try{ localStorage.setItem(XDKEY,JSON.stringify(XDLIB)); }catch(e){} }
 function restoreXd(){ try{ const j=JSON.parse(localStorage.getItem(XDKEY)||"null"); if(j&&Array.isArray(j.list)){ XDLIB={file:String(j.file||""),list:j.list,slot:j.slot||0}; setXdValues(); } }catch(e){ XDLIB={file:"",list:[],slot:0}; XDV={}; } }
-// The XD's own knobs, when they come back to the controller's MIDI In (XD > MPC > controller > computer, its DIN port):
-// the value shown and the arrows follow, and the controller's knobs and buttons get the value too, so they go on from there.
-const xdWait=new Map(), ctlAt={};   // values waiting for the next update; when the controller itself last sent a CC
-let xdHeard=new Set(), xdBankIn=0, xdFollowing=false, xdFlush=0;
-function fromXd(d){
-  const m=xdMessage(d,XD_CH,MINILOGUE_XD); if(!m) return;
-  if(m.bank!=null){ xdBankIn=m.bank; return; }
-  if(m.pc!=null){ const slot=xdBankIn*100+m.pc+1; if(/\.mnlgxdlib$/i.test(XDLIB.file)&&slot!==XDLIB.slot&&XDLIB.list.some(x=>x.slot===slot)){ useXd(slot); const s=$("iXd"); if(s) s.value=slot; } return; }
-  const k=XD_CH+":"+m.cc; if(Date.now()-(ctlAt[k]||0)<500) return;   // what the controller sends may come round again: no tug of war
-  xdWait.set(k,m.v); if(!xdFlush) xdFlush=setTimeout(showFromXd,20); }
-function showFromXd(){
-  xdFlush=0; if(busy){ xdFlush=setTimeout(showFromXd,100); return; }
-  for(const [k,v] of xdWait){ XDV[k]=v; xdHeard.add(k); }
-  const {msgs}=ccMessages(pages,v=>{ const k=ccKey(v,S.globalCh); return k&&xdWait.has(k)&&mpcTarget(v)==null?xdWait.get(k):null; },S.globalCh);
-  for(const m of msgs){ live[m.key]=m.bytes[2]; try{ dev.out.send(m.bytes); }catch(e){} }
-  const t=findCtl(pg(),sel), k=t&&ccKey(view(t),S.globalCh), typing=$("insp").contains(document.activeElement); if(k&&xdWait.has(k)&&!typing) renderInsp();
-  xdWait.clear(); queueSurface();
-  if(!xdFollowing){ xdFollowing=true; say("Following the XD: the knobs you turn on it show here, and the controller goes along."); } }
 let xdTimer=0;
 // slot 0: no program. select: also choose it on the XD; not after loading a file, as that would drop unsaved changes on the XD.
 function useXd(slot,pre="",select=false){
@@ -1523,7 +1505,7 @@ function drawInsp(){
     const tc=ccTarget(TARGETS,chOf(v,S.globalCh),v.num,XMM,QINFO); kk.textContent=tc&&tc.from==="opz"?"OP-Z (built-in map)":tc&&tc.from==="xd"?"Minilogue XD (built-in map)":tc&&tc.from==="qlink"?"MPC Q-Link (MIDI Learn map"+(xmmFrom?" “"+xmmFrom+"”":"")+")":"In the MPC project";
     if(tc&&tc.from==="mpc"){ const ul=document.createElement("ul"); ul.className="tg"; for(const o of tc.list){ const li=document.createElement("li"); li.textContent=o.s+" — "+Math.round(o.v*127)+" · "+unit(o); ul.appendChild(li);} f.appendChild(ul); }
     else if(tc){ const d=document.createElement("div"); d.textContent=tc.s; f.appendChild(d);
-      if(tc.from==="xd"&&xdTarget(v)!=null){ const q=document.createElement("div"); q.className="note"; q.textContent=(xdHeard.has(ccKey(v,S.globalCh))||!xdPicked()?"On the XD now: ":"In “"+xdPicked().name+"”: ")+xdValueText(v.num,xdTarget(v)); f.appendChild(q); }
+      if(tc.from==="xd"&&xdPicked()&&xdTarget(v)!=null){ const q=document.createElement("div"); q.className="note"; q.textContent="In “"+xdPicked().name+"”: "+xdValueText(v.num,xdTarget(v)); f.appendChild(q); }
       if(targetsFrom&&tc.from==="opz"){ const q=document.createElement("div"); q.className="note"; q.textContent="Not assigned in "+targetsFrom+"."; f.appendChild(q); } }
     else { const d=document.createElement("div"); d.textContent=v.glob&&v.num===102?"Unassigned filler (CC 102)":!targetsFrom?"No MPC project is loaded.":"Nothing is assigned to CC "+v.num+" on channel "+(v.glob?S.globalCh+" (the controller’s Global MIDI channel)":v.ch)+"."; f.appendChild(d); }
     a.appendChild(f); }
@@ -1702,9 +1684,6 @@ const isDaw=n=>LCXL.test(n)&&/daw|out2/i.test(n)&&!/din/i.test(n);           // 
 const isDin=n=>LCXL.test(n)&&/din/i.test(n);                // the DIN sockets, when the controller passes MIDI on from the computer
 // Program n (0-499) on channel ch of a Minilogue XD: bank select (100 programs a bank), then program change.
 const xdSelect=(ch,n)=>[[0xB0|(ch-1),0,0],[0xB0|(ch-1),32,Math.floor(n/100)],[0xC0|(ch-1),n%100]];
-// What a message from the XD (channel ch) says: {cc, v} for a knob or switch in names, {bank} or {pc} for a program, else null.
-function xdMessage(d,ch,names){ if(d[0]===(0xC0|(ch-1))) return {pc:d[1]}; if(d[0]!==(0xB0|(ch-1))||d.length<3) return null;
-  return d[1]===32?{bank:d[2]}:names[d[1]]?{cc:d[1],v:d[2]}:null; }
 const starts=(d,a)=>a.every((x,i)=>d[i]===x);
 const modeVal=s=>s<=4?5+s:13+s;                             // slot 1-16 → the value for 0xB6 30
 const slotOf=v=>v>=6&&v<=9?v-5:v>=18&&v<=29?v-13:0;        // and back; 0 = not a custom mode
@@ -1742,7 +1721,7 @@ async function sendPaced(out,msgs,{intervalMs=10,maxPerTick=4}={}){
 }
 /*MIDI-END*/
 const midi=new MidiCore();
-const dev={xdIn:[],inp:null,out:null,daw:null,dawIn:null,poll:0,active:0};
+const dev={inp:null,out:null,daw:null,dawIn:null,poll:0,active:0};
 function followMode(){ const s=onDefault?16:cur+1; if(!dev.daw||busy||!S.follow||s>16) return; try{ dev.daw.send([0xB6,30,s<=4?5+s:13+s]); dev.active=s; }catch(e){} }
 let lastBackup=null;
 const BKEY="lcxl3-replaced";
@@ -1758,9 +1737,7 @@ function bindPorts(){
   if(dev.dawIn) midi.listen(dev.dawIn,d=>{ const fr=featReply(d); if(fr){ featureHeard(fr); return; } if(d.length===3&&d[0]===0xB6&&d[1]===30){ const slot=slotOf(d[2]); dev.active=slot; if(busy||!slot) return; if(slot===16){ if(!onDefault){ onDefault=true; render(); } } else if(slot<=pages.length&&(slot-1!==cur||onDefault)){ cur=slot-1; onDefault=false; render(); } } });
   clearInterval(dev.poll); if(dw) dev.poll=setInterval(()=>{ try{ dev.daw.send([0xB7,30,0]); }catch(e){} },1000);
   // SysEx replies go to the ask() waiting for them (MidiCore); knob and button CCs show on the surface.
-  if(dev.inp) midi.listen(dev.inp,d=>{ if((d[0]&0xF0)===0xB0&&d.length>=3){ const k=((d[0]&15)+1)+":"+d[1]; ctlAt[k]=Date.now(); liveValue(k,d[2]); } });
-  for(const i of dev.xdIn) midi.unlisten(i);
-  dev.xdIn=midi.inputs.filter(i=>isDin(i.name)&&i!==dev.inp&&i!==dev.dawIn); for(const i of dev.xdIn) midi.listen(i,fromXd);
+  if(dev.inp) midi.listen(dev.inp,d=>{ if((d[0]&0xF0)===0xB0&&d.length>=3) liveValue(((d[0]&15)+1)+":"+d[1],d[2]); });
   const ok=!!(dev.inp&&dev.out); $("dDot").classList.toggle("on",ok); $("dState").textContent=ok?"Launch Control XL 3":"No Launch Control XL 3 found"; devButtons(); connBadge(); if(setOpen) renderSettings();
   if(ok&&pushPending&&!busy){ pushPending=false; setTimeout(()=>guard(async()=>{ const a=xdAsk?selectOnXd():""; say("Controller connected. "+a+await pushValues()); }),300); }
 }
