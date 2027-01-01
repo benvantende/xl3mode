@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Mode channel** (was Move to channel) also works in an empty or cleared mode: pick a channel first, and every control you switch on starts on it. The list shows the mode's channel, and **Default settings** uses the one you chose.
 - **Sleep and Auto sleep are gone:** Sleep only dimmed the LEDs. If an older version left your controller dimmed, the editor puts its LED brightness back once, the next time it connects.
 - The connection light is much brighter, and the name of the connected device is white, in a monospace font.
 - Less space above and below the message bar, and much less when the bar is hidden.

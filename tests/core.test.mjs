@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = fs.readFileSync(path.join(root, "src", "editor.html"), "utf8");
 const core = html.slice(html.indexOf("/*CORE-START*/"), html.indexOf("/*CORE-END*/"));
 const blank = html.slice(html.indexOf("function blankPayload"), html.indexOf("async function swapSet"));
-const X = new Function(core + ";" + blank + "; return { parseSyx, emitSyx, emitFrames, setLabel, getLabel, findCtl, view, newPayload, signature, makeZip, readZip, blankMode };")();
+const X = new Function(core + ";" + blank + "; return { parseSyx, emitSyx, emitFrames, setLabel, getLabel, findCtl, view, newPayload, modeChannel, setModeChannel, offMode, signature, makeZip, readZip, blankMode };")();
 const same = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0;
 
 test("an empty mode has 48 controls in two halves and survives a round trip", () => {
@@ -79,4 +79,30 @@ test("zip files written by the editor can be read back", async () => {
   const files = await X.readZip(z);
   assert.deepEqual(files.map((f) => f.name), ["1-a.syx", "2-b b.syx"]);
   assert.deepEqual([...files[0].data], [1, 2, 3]);
+});
+
+test("a cleared mode takes a channel, and controls switched on later start on it", () => {
+  const m = X.offMode(4), before = X.emitSyx(m);
+  assert.equal(X.modeChannel(m), null);
+  assert.equal(X.setModeChannel(m, 8), 0);
+  assert.equal(X.modeChannel(m), 8);
+  assert.ok(same(X.emitSyx(m), before), "the mode data itself is unchanged");
+  for (const [id, type] of [[0x10, 2], [0x28, 2], [0x30, 1], [0x31, 3]]) {
+    const t = X.findCtl(m, id); t.p = X.newPayload(id, type, t.p, X.modeChannel(m));
+    assert.equal(X.view(t).ch, 9);
+  }
+  const back = X.parseSyx(X.emitSyx(m));
+  assert.equal(X.modeChannel(back), 8, "read from a file, the controls give the channel");
+});
+
+test("the mode channel moves every control, and one control can still differ", () => {
+  const m = X.blankMode(4);
+  assert.equal(X.modeChannel(m), 0);
+  assert.equal(X.setModeChannel(m, 8), 48);
+  const t = X.findCtl(m, 0x12);
+  t.p = X.newPayload(0x12, 3, t.p, 2);
+  assert.equal(X.view(t).ch, 9, "a control that was on keeps its channel");
+  t.p[3] = (t.p[3] & 0xf0) | 4;
+  assert.equal(X.modeChannel(m), 8);
+  assert.equal(X.setModeChannel(m, 8), 1);
 });

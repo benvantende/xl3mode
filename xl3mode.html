@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="2027-01-01 13:12">
+<meta name="app-version" content="2027-01-01 13:33">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>xl3mode · LCXL3 Mode Editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%233a3f46%22/%3E%3Cpath%20d%3D%22M15.6%2049.4%20A19%2019%200%200%201%2039.5%2017.6%22%20fill%3D%22none%22%20stroke%3D%22%23ffb000%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M36.5%209.5%20L51%2013.8%20L41.6%2025.2%20Z%22%20fill%3D%22%23ffb000%22%20stroke%3D%22%23ffb000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2236%22%20r%3D%2212.5%22%20fill%3D%22%23d9dcdf%22/%3E%3Cpath%20d%3D%22M29%2036%20L36%2029%22%20stroke%3D%22%233a3f46%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
@@ -147,6 +147,7 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .pagetools #bDefLay{font-size:13px;padding:5px 10px;min-height:33px}
 .pagetools label{color:var(--muted);font-size:12px;margin:0 2px 0 8px}
 .pagetools .fontpick{width:64px;flex:none;padding:5px 10px}
+#iAllChBtn{width:auto;min-width:64px}
 .devwrap{padding-bottom:46px}
 @media (max-width:980px){.devwrap{overflow-x:auto;margin:0 -12px;padding:0 12px 46px}}   /* a narrow window: the controller scrolls sideways, with room for its shadow */
 /* controller surface */
@@ -242,7 +243,7 @@ dialog .btns{display:grid;gap:8px}
 </head>
 <body>
 <header>
-  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3a3f46"/><path d="M15.6 49.4 A19 19 0 0 1 39.5 17.6" fill="none" stroke="#ffb000" stroke-width="5" stroke-linecap="round"/><path d="M36.5 9.5 L51 13.8 L41.6 25.2 Z" fill="#ffb000" stroke="#ffb000" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="36" r="12.5" fill="#d9dcdf"/><path d="M29 36 L36 29" stroke="#3a3f46" stroke-width="4" stroke-linecap="round"/></svg><span class="wm" aria-label="xl3mode"><b>xl3</b>mode</span><h1>LCXL3 Mode Editor</h1><button class="info" type="button" title="LCXL3 Mode Editor, version 2027-01-01 13:12" aria-label="Version: version 2027-01-01 13:12" data-icon="info"></button></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3a3f46"/><path d="M15.6 49.4 A19 19 0 0 1 39.5 17.6" fill="none" stroke="#ffb000" stroke-width="5" stroke-linecap="round"/><path d="M36.5 9.5 L51 13.8 L41.6 25.2 Z" fill="#ffb000" stroke="#ffb000" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="36" r="12.5" fill="#d9dcdf"/><path d="M29 36 L36 29" stroke="#3a3f46" stroke-width="4" stroke-linecap="round"/></svg><span class="wm" aria-label="xl3mode"><b>xl3</b>mode</span><h1>LCXL3 Mode Editor</h1><button class="info" type="button" title="LCXL3 Mode Editor, version 2027-01-01 13:33" aria-label="Version: version 2027-01-01 13:33" data-icon="info"></button></div>
   <span class="sp"></span>
   <div class="zone z-mpc zrow" role="group" aria-label="MPC project">
   <span class="zl"><span data-icon="music"></span>MPC</span>
@@ -971,11 +972,21 @@ function view(t){
   else if(v.type===1){ v.vel=p[6]; v.num=p[7]; v.beh&=2; }
   return v;
 }
-function newPayload(id,type,old){
+// The mode's own channel (0-15), or null: the one chosen for the mode (pg.ch), else the one all its controls share.
+// The controller's mode data has no such channel, so pg.ch lives in the editor only.
+const hasCh=t=>t.t==="ctl"&&t.p.length>0&&t.p[0]!==12;
+function ctlChannels(pg){ const s=new Set(); for(const f of pg.frames) for(const t of f.toks) if(hasCh(t)) s.add(t.p[4]&64?"g":t.p[3]&15); return [...s]; }
+function modeChannel(pg){ if(pg.ch!=null) return pg.ch; const c=ctlChannels(pg); return c.length===1&&c[0]!=="g"?c[0]:null; }
+// Sets the mode's channel and moves the controls that send something to it. Gives the number of controls changed.
+function setModeChannel(pg,c){ let n=0; pg.ch=c;
+  for(const f of pg.frames) for(const t of f.toks) if(hasCh(t)&&((t.p[3]&15)!==c||t.p[4]&64)){ t.p[3]=(t.p[3]&0xf0)|c; t.p[4]&=~64; n++; }
+  return n; }
+// ch: the channel for a control that was Off (an Off control has none of its own).
+function newPayload(id,type,old,ch){
   if(!type) return new Uint8Array(0);
   const o=old&&old.length?old:null, p=new Uint8Array(LENS[type]);
   p[0]=type; p[1]=o?o[1]:(kind(id)==="fad"?0:3); p[2]=o?o[2]:0;
-  p[3]=o?(o[3]&0x2f):0; p[4]=(o?o[4]&(8|64):0)|(id>=0x30?16:0);
+  p[3]=o?(o[3]&0x2f):(ch||0); p[4]=(o?o[4]&(8|64):0)|(id>=0x30?16:0);
   if(type===1){ p[3]|=0x10; p[4]|=4; p[6]=127; p[7]=o&&o[0]!==1?o[6]:60; }
   else { p[6]=o&&o[0]!==1?o[6]:0; p[7]=127; p[8]=0; }
   return p;
@@ -1187,10 +1198,10 @@ async function swapSet(title,fn,done){
 }
 const SKEY="lcxl3-session", toB64=u=>{ let s=""; for(let i=0;i<u.length;i++) s+=String.fromCharCode(u[i]); return btoa(s); };
 let sessTimer=0;
-function queueSession(){ clearTimeout(sessTimer); sessTimer=setTimeout(()=>{ try{ localStorage.setItem(SKEY,JSON.stringify({v:1,when:stamp(),cur,settings:S,targets:TARGETS,targetsFrom,qinfo:QINFO,xmm:XMM,xmmFrom,pages:pages.map(p=>({d:toB64(emitSyx(p)),o:toB64(p.orig),dirty:p.dirty,src:p.src}))})); }catch(e){} },500); }
+function queueSession(){ clearTimeout(sessTimer); sessTimer=setTimeout(()=>{ try{ localStorage.setItem(SKEY,JSON.stringify({v:1,when:stamp(),cur,settings:S,targets:TARGETS,targetsFrom,qinfo:QINFO,xmm:XMM,xmmFrom,pages:pages.map(p=>({d:toB64(emitSyx(p)),o:toB64(p.orig),dirty:p.dirty,src:p.src,ch:p.ch}))})); }catch(e){} },500); }
 function restoreSession(){
   try{ const j=JSON.parse(localStorage.getItem(SKEY)||"null"); if(!j||j.v!==1||!j.pages||!j.pages.length) return null;
-    pages=j.pages.map(x=>{ const pg=parseSyx(b64(x.d)); pg.orig=b64(x.o); pg.dirty=!!x.dirty; pg.src=x.src||""; return pg; });
+    pages=j.pages.map(x=>{ const pg=parseSyx(b64(x.d)); pg.orig=b64(x.o); pg.dirty=!!x.dirty; pg.src=x.src||""; if(x.ch!=null) pg.ch=x.ch; return pg; });
     fillTo15(); cur=Math.min(j.cur||0,14); TARGETS=j.targets||{}; targetsFrom=j.targetsFrom||""; QINFO=j.qinfo||null; XMM=j.xmm||{}; xmmFrom=j.xmmFrom||""; return j.when||""; }catch(e){ return null; }
 }
 // Settings come back even when there is no set of modes to restore.
@@ -1293,18 +1304,22 @@ function pick(id,add){
 }
 function renderDevice(){
   const p=pg(), pt=$("ptools");
-  pt.innerHTML='<button id="bDefLay" type="button" title="Default settings: the settings of Mode 16 [Default] on this mode’s own channel (knobs CC 13–36, faders CC 5–12, buttons CC 37–52, Mode 16’s LED colours; mode 11 → channel 11)">Default settings</button><label for="iAllCh">Move to channel</label><select id="iAllCh"><option value="">–</option></select><span class="sp"></span><button id="bRevert" class="ico" type="button" title="Revert mode" aria-label="Revert mode">'+icon("rotateCcw")+'</button><button id="bUp" class="ico" type="button" title="Move mode up" aria-label="Move mode up">'+icon("up")+'</button><button id="bDown" class="ico" type="button" title="Move mode down" aria-label="Move mode down">'+icon("down")+'</button><button id="bClr" class="ico" type="button" title="Clear mode: set every control to Off, with no label" aria-label="Clear mode">'+icon("eraser")+'</button>';
-  for(let c=1;c<=16;c++) $("iAllCh").add(new Option(c,c));
-  $("iAllCh").onchange=e=>{ if(!e.target.value) return; const c=+e.target.value-1; for(const f of p.frames) for(const t of f.toks) if(t.t==="ctl"&&t.p.length&&t.p[0]!==12){ t.p[3]=(t.p[3]&0xf0)|c; t.p[4]&=~64; } touch(); renderDevice(); renderInsp(); say("Every control in this mode now sends on channel "+(c+1)+"."); };
+  pt.innerHTML='<button id="bDefLay" type="button" title="Default settings: the settings of Mode 16 [Default] on the channel you chose for this mode, or else the mode’s number (knobs CC 13–36, faders CC 5–12, buttons CC 37–52, Mode 16’s LED colours; mode 11 → channel 11)">Default settings</button><label for="iAllCh" title="Mode channel: the MIDI channel for the whole mode. Controls that send something move to it, and controls you switch on later start on it.">Mode channel</label><select id="iAllCh"></select><span class="sp"></span><button id="bRevert" class="ico" type="button" title="Revert mode" aria-label="Revert mode">'+icon("rotateCcw")+'</button><button id="bUp" class="ico" type="button" title="Move mode up" aria-label="Move mode up">'+icon("up")+'</button><button id="bDown" class="ico" type="button" title="Move mode down" aria-label="Move mode down">'+icon("down")+'</button><button id="bClr" class="ico" type="button" title="Clear mode: set every control to Off, with no label" aria-label="Clear mode">'+icon("eraser")+'</button>';
+  const mc=modeChannel(p), even=mc!=null&&ctlChannels(p).every(c=>c===mc), ac=$("iAllCh");
+  if(!even) ac.add(new Option(mc==null?"–":(mc+1)+" (some differ)","")); // an entry of its own, so the channel itself can still be picked to move them all
+  for(let c=1;c<=16;c++) ac.add(new Option(c,c)); ac.value=even?mc+1:"";
+  ac.onchange=()=>{ if(!ac.value) return; const c=+ac.value, n=setModeChannel(p,c-1); if(n) touch(); else queueSession(); renderDevice(); renderInsp();
+    say("Mode channel "+c+": "+(ctlChannels(p).length?"every control that sends something is now on channel "+c+", and controls you switch on later start there too.":"every control you switch on in this mode starts on channel "+c+".")); };
   $("bRevert").onclick=()=>{ const o=mk({name:p.src,data:p.orig}); pages[cur]=o; render(); say("Mode restored to how it was when it was opened."); };
   const mv=d=>{ const j=cur+d; if(j<0||j>=pages.length) return; [pages[cur],pages[j]]=[pages[j],pages[cur]]; cur=j; render(); say("Mode moved to slot "+(j+1)+". Saved file names and controller slots follow this number."); };
   $("bUp").onclick=()=>mv(-1); $("bDown").onclick=()=>mv(1);
   $("bClr").onclick=()=>{ if(onDefault){ say("Mode 16 is the controller’s built-in default mode, so it can’t be cleared.",true); return; }
     const b=offMode(cur+1); b.orig=p.orig; b.src=p.src; b.dirty=true; pages[cur]=b; sel=0x10; multi=[]; render(); say("Mode "+(cur+1)+" cleared: every control is set to Off (sends nothing, LEDs dark) and has no label. Click Send mode to clear it on the controller too, or Revert mode to undo."); };
   $("bDefLay").onclick=()=>{ if(onDefault){ say("Mode 16 is the controller’s built-in default mode, so it can’t be changed.",true); return; }
-    const d=default16(), b={name:p.name,frames:d.frames.map(f=>({page:f.page,toks:f.toks.map(t=>({...t,p:Uint8Array.from(t.p)}))})),orig:p.orig,src:p.src,dirty:true};
-    for(const f of b.frames) for(const t of f.toks) if(t.t==="ctl"&&t.p.length&&t.p[0]!==12){ t.p[3]=(t.p[3]&0xf0)|cur; t.p[4]&=~64; } // the mode's own channel: mode 11 → channel 11
-    pages[cur]=b; sel=0x10; multi=[]; render(); say("Mode "+(cur+1)+" now has the default settings of Mode 16 on its own channel: knobs CC 13–36, faders CC 5–12, buttons CC 37–52, all on channel "+(cur+1)+", with Mode 16’s LED colours. Click Send mode to put it on the controller, or Revert mode to undo."); };
+    const d=default16(), c=p.ch??cur, b={name:p.name,frames:d.frames.map(f=>({page:f.page,toks:f.toks.map(t=>({...t,p:Uint8Array.from(t.p)}))})),orig:p.orig,src:p.src,dirty:true};
+    setModeChannel(b,c); // the channel chosen for the mode, else its number: mode 11 → channel 11
+    if(p.ch==null) delete b.ch;
+    pages[cur]=b; sel=0x10; multi=[]; render(); say("Mode "+(cur+1)+" now has the default settings of Mode 16: knobs CC 13–36, faders CC 5–12, buttons CC 37–52, all on channel "+(c+1)+", with Mode 16’s LED colours. Click Send mode to put it on the controller, or Revert mode to undo."); };
   if(onDefault){ for(const el of pt.querySelectorAll("input,select,button")) if(el.id!=="bClr"&&el.id!=="bDefLay") el.disabled=true; }
   renderSurface();
 }
@@ -1369,7 +1384,7 @@ function drawInsp(){
   const editable=x=>[0,1,2,3].includes(x), T=same(w=>w.type);
   const ty=document.createElement("select"); ty.add(new Option("Off (sends nothing)",0)); ty.add(new Option("CC",2)); if(k==="btn") ty.add(new Option("Note",1)); ty.add(new Option("Program change",3));
   if(T!==MIX&&!editable(T)) ty.add(new Option((TYPES[T]||"Type "+T)+" (kept as is)",T)); mixOpt(ty,T); field(a,"Message","iType",ty);
-  ty.onchange=()=>{ if(ty.value!=="") each((tt,id)=>{ tt.p=newPayload(id,+ty.value,tt.p); }); };
+  ty.onchange=()=>{ if(ty.value==="") return; const mc=modeChannel(p); each((tt,id)=>{ tt.p=newPayload(id,+ty.value,hasCh(tt)?tt.p:null,mc); }); };
   if(T!==MIX&&T&&editable(T)){
     const two=document.createElement("div"); two.className="two"; a.appendChild(two);
     const nm=field(two,T===2?"CC number":T===1?"Note number":"Program (fixed by range)","iNum",num(same(w=>T===3?w.hi:w.num),127));
