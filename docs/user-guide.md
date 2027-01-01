@@ -94,7 +94,7 @@ Each area has its own colour: **MPC** yellow, **Files** blue, the connection and
 - **The side panel (right):** the details of the control you clicked, where you change it.
 - **The message bar:** tells you what just happened. Red means something went wrong, with what to do about it.
 - **Above the controller:** the mode's name, and buttons to change the whole mode. Hover over each for its name:
-  - **Mode channel:** the MIDI channel for the whole mode. Controls that send something move to it, and controls you switch on later start on it. It also works in an empty or cleared mode: pick channel 9 first, and everything you then set up is on 9 (the Minilogue XD). You can still give a single control another channel in the side panel; the list then shows, for example, **9 (some differ)**. The controller doesn't store this choice: the editor remembers it until you open or read another mode in this place, and after that takes the channel the controls share.
+  - **Mode channel:** the MIDI channel for the whole mode. Controls that send something move to it, and controls you switch on later start on it. It also works in an empty or cleared mode: pick channel 9 first, and everything you then set up is on 9 (the Minilogue XD). You can still give a single control another channel in the side panel; the list then shows, for example, **9 (mixed)**. The controller doesn't store this choice: the editor remembers it until you open or read another mode in this place, and after that takes the channel the controls share.
   - **Revert mode** (circular arrow): undoes all changes to this mode since it was opened or read.
   - **Move mode up / down** (arrows): swaps it with the mode above or below.
   - **Default settings** (left in the green row): copies the settings of **Mode 16 [Default]**, the controller's built-in default mode, into this mode, on the **Mode channel** you chose, or else the channel with the mode's number: knobs CC 13–36, faders CC 5–12, buttons CC 37–52, with Mode 16's LED colours and no labels. Without a chosen channel, mode 11 gets channel 11, mode 3 channel 3, and so on. Handy after clearing a mode, as a starting point. The mode keeps its name; Revert undoes it.
@@ -210,7 +210,7 @@ The editor only reads the project; it never changes it.
 
 **OP-Z tracks.** A control that sends a CC on channel 5–8 also shows which Teenage Engineering OP-Z parameter it reaches, from a map built into the editor: channel 5 is the OP-Z's Bass track, 6 Lead, 7 Arp and 8 Chord, and CC 1–18 are Param 1 and 2, Filter Cutoff and Resonance, Envelope Attack/Decay/Sustain/Release, LFO Depth/Rate/Destination/Shape, FX 1 and 2 Send, Pan, Level, Portamento and Note Style (for example **OP-Z Bass (Ch 5) · Filter Cutoff**). This works without an MPC project too. When a loaded project assigns the same channel and CC, the project's target is shown instead. The OP-Z map has no values, so nothing extra is sent to the controller.
 
-**Korg Minilogue XD.** A control that sends a CC on channel 9 shows the Minilogue XD parameter it reaches, for example **Minilogue XD (Ch 9) · Cutoff**, under the heading **Minilogue XD (built-in map)**. Set the Minilogue XD to receive on channel 9 (its global MIDI settings). Like the OP-Z names it is only a name: nothing is sent for it, and the project's own MIDI Learn and the Q-Links come first.
+**Korg Minilogue XD.** A control that sends a CC on channel 9 shows the Minilogue XD parameter it reaches, for example **Minilogue XD (Ch 9) · Cutoff**, under the heading **Minilogue XD (built-in map)**. Set the Minilogue XD to receive on channel 9 (its global MIDI settings). The project's own MIDI Learn and the Q-Links come first. To see the values of an XD program too, load an XD library (8.5).
 
 #### Faster: copy projects from the MPC over the network
 
@@ -249,6 +249,21 @@ The controller remembers its own values per mode, which may not match your MPC p
 2. **Faders** can't be moved for you. Two small arrows beside each fader show the position the project holds. Move the fader until its arrows turn **green**, or until it shows **✓**.
 
 Sending values only changes what the controller shows and sends from; it doesn't change your modes. The MPC does not send its values back out, so if you change something on the MPC's own screen, the controller won't follow. Load the project again to send its values once more.
+
+### 8.5 Show the values of a Minilogue XD program
+
+For a mode that plays a Korg Minilogue XD (on channel 9), the editor can show the saved values of the program you play and put the controller's knobs there, so nothing jumps when you turn one. The XD itself doesn't have to be connected to the computer: the values come from a library file.
+
+1. **Get the library file.** Save the XD's programs in a library (`.mnlgxdlib`) with xd500 or Korg's librarian. To use it on another computer, copy it there, for example with Google Drive.
+2. Go to your mode for the XD. Above the controller, click **Load XD library** and choose the file. You can also drag it onto the editor.
+3. In the list next to it, pick the program you play on the XD. Type a few letters to find it.
+
+**You should see** an **XD** value under each control, and the message "sent N values to the controller". Put the faders at their arrows by hand, as in 8.4.
+
+Pick another program in the list each time you change programs on the XD. The editor remembers the library and the program.
+
+- The values are the ones **saved in the file**. Saved a sound under a new name on the XD? Update the library (in xd500, with the XD connected to that computer), then load the file again with the folder button.
+- The editor doesn't choose the program on the XD, and doesn't follow the XD's own knobs.
 
 ## 9. Follow mode and Mode 16
 

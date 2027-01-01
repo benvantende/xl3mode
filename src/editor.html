@@ -148,6 +148,11 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 .pagetools label{color:var(--muted);font-size:12px;margin:0 2px 0 8px}
 .pagetools .fontpick{width:64px;flex:none;padding:5px 10px}
 #iAllChBtn{width:auto;min-width:64px}
+#xdTools{display:flex;gap:5px;align-items:center;min-width:0}
+#xdTools[hidden]{display:none}
+#xdTools #bXd:not(.ico){font-size:13px;padding:5px 10px;min-height:33px}
+.pagetools #iXdBtn{flex:0 1 146px;width:146px}
+@media (min-width:1176px){#ptools:has(#iXd){flex-wrap:nowrap;white-space:nowrap}#ptools:has(#iXd) #bDefLay,#ptools:has(#iXd) label{flex:none}}   /* one row: the program list gives way */
 .devwrap{padding-bottom:46px}
 @media (max-width:980px){.devwrap{overflow-x:auto;margin:0 -12px;padding:0 12px 46px}}   /* a narrow window: the controller scrolls sideways, with room for its shadow */
 /* controller surface */
@@ -251,6 +256,7 @@ dialog .btns{display:grid;gap:8px}
 Also takes a MIDI Learn map (.xmm) from the MPC's Midi Learn folder: then the side panel names the Q-Link a control moves.">Load project</button>
   <button id="bLatest" class="ico" type="button" hidden aria-label="Load the latest MPC project" title="Load the latest MPC project: the newest project in your MPC projects folder, the folder the sync script copies the MPC’s projects into. The first time, it asks which folder that is. After that the editor watches the folder: a newer save loads by itself." data-icon="refresh"></button>
   <button id="bDir" class="ico" type="button" hidden title="Choose the MPC projects folder" aria-label="Choose the MPC projects folder" data-icon="folderOpen"></button>
+  <input id="fXd" class="hid" type="file" accept=".mnlgxdlib,.mnlgxdprog,.mnlgxdpreset" tabindex="-1" aria-hidden="true">
   <input id="fProj" class="hid" type="file" accept=".xpj,.xmm" tabindex="-1" aria-hidden="true">
   </div>
   <div class="zone z-files zrow" role="group" aria-label="Files">
@@ -1013,7 +1019,7 @@ function makeZip(files){
   const cs=cen.reduce((a,b)=>a+b.length,0);
   return concat([...parts,...cen,Uint8Array.from([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)])]);
 }
-async function readZip(d){
+async function readZip(d,want){   // want(name): read only these files
   const dv=new DataView(d.buffer,d.byteOffset,d.byteLength); let e=d.length-22;
   while(e>=0&&dv.getUint32(e,true)!==0x06054b50) e--; if(e<0) throw new Error("not a zip file");
   const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const out=[], td=new TextDecoder();
@@ -1021,7 +1027,7 @@ async function readZip(d){
     if(dv.getUint32(p,true)!==0x02014b50) throw new Error("damaged zip file");
     const meth=dv.getUint16(p+10,true), cs=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), lo=dv.getUint32(p+42,true);
     const name=td.decode(d.subarray(p+46,p+46+nl)); p+=46+nl+xl+cl;
-    if(name.endsWith("/")) continue;
+    if(name.endsWith("/")||want&&!want(name)) continue;
     const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true), raw=d.subarray(ds,ds+cs); let data;
     if(meth===0) data=raw.slice();
     else if(meth===8) data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
@@ -1116,7 +1122,7 @@ const OPZ_PARAMS={1:"Param 1",2:"Param 2",3:"Filter Cutoff",4:"Filter Resonance"
   9:"LFO Depth",10:"LFO Rate",11:"LFO Destination",12:"LFO Shape",13:"FX 1 Send",14:"FX 2 Send",15:"Pan",16:"Level",17:"Portamento",18:"Note Style"};
 function opzLabel(ch,cc){ const t=OPZ_TRACKS[ch], p=OPZ_PARAMS[cc]; return t&&p?"OP-Z "+t+" (Ch "+ch+") · "+p:null; }
 // Built-in Korg Minilogue XD map on MIDI channel 9: its fixed CCs, named as in Korg's MIDI implementation
-// (minilogue xd MIDI Implementation, 1-1 Channel Messages). A label only, like the OP-Z map.
+// (minilogue xd MIDI Implementation, 1-1 Channel Messages). The values come from an XD library, if one is loaded.
 const XD_CH=9, MINILOGUE_XD={5:"Portamento Time",16:"Amp EG Attack",17:"Amp EG Decay",18:"Amp EG Sustain",19:"Amp EG Release",
   20:"EG Attack",21:"EG Decay",22:"EG Int",23:"EG Target",24:"LFO Rate",26:"LFO Int",27:"Voice Mode Depth",28:"Mod FX Time",29:"Mod FX Depth",
   33:"Multi Level",34:"VCO 1 Pitch",35:"VCO 2 Pitch",36:"VCO 1 Shape",37:"VCO 2 Shape",39:"VCO 1 Level",40:"VCO 2 Level",41:"Cross Mod Depth",
@@ -1125,6 +1131,39 @@ const XD_CH=9, MINILOGUE_XD={5:"Portamento Time",16:"Amp EG Attack",17:"Amp EG D
   89:"Delay Sub Type",90:"Reverb Sub Type",92:"Mod FX On/Off",93:"Delay On/Off",94:"Reverb On/Off",96:"Mod FX Sub Type",
   103:"Multi Sub Type",104:"Multi Shift Shape",105:"Delay Time",106:"Delay Depth",107:"Delay Dry/Wet",108:"Reverb Time",109:"Reverb Depth",110:"Reverb Dry/Wet"};
 function xdLabel(ch,cc){ const p=ch===XD_CH&&MINILOGUE_XD[cc]; return p?"Minilogue XD (Ch 9) · "+p:null; }
+// Where a Minilogue XD program (1024 bytes, Korg's TABLE 2) keeps each CC's parameter: [offset] is a knob of 10 bits, low
+// byte first; [offset, n, base] a switch with n positions (n 0: 0-127 as it is). Some places depend on the program itself.
+const XD_MULTI=b=>Math.min(2,b[38]), XD_MODFX=b=>Math.max(1,Math.min(5,b[89]));
+const XD_AT={5:[17,0],16:[66],17:[68],18:[70],19:[72],20:[74],21:[76],22:[78],23:[80,3],24:[83],26:[85],27:[19],28:[95],29:[97],
+  33:[58],34:[24],35:[30],36:[26],37:[32],39:[54],40:[56],41:[36],43:[60],44:[62],48:[23,4],49:[29,4],50:[22,3],51:[28,3],53:[38,3],
+  54:b=>[[42,44,46][XD_MULTI(b)]],56:[87,3],57:[81,3],58:[82,3],80:[34,2],81:[35,2],83:[65,3],84:[64,3],88:[89,5,1],89:[100,20],90:[106,18],
+  92:[88,2],93:[99,2],94:[105,2],96:b=>[89+XD_MODFX(b),[8,3,8,8,16][XD_MODFX(b)-1]],103:b=>[39+XD_MULTI(b),[4,16,16][XD_MULTI(b)]],
+  104:b=>[[48,50,52][XD_MULTI(b)]],105:[101],106:[103],107:[151],108:[107],109:[109],110:[153]};
+// A program's value (0-127) for every CC, as the XD itself would send it: a knob loses its lowest 3 bits, the positions of
+// a switch are spread over 0-127.
+function xdValues(b){ const o={};
+  for(const cc in XD_AT){ const [at,n,base]=typeof XD_AT[cc]==="function"?XD_AT[cc](b):XD_AT[cc];
+    o[cc]=Math.max(0,Math.min(127,n===undefined?(b[at]|b[at+1]<<8)>>3:n?Math.round((b[at]-(base||0))*127/(n-1)):b[at])); }
+  return o; }
+const XD_ONOFF=new Set([80,81,92,93,94]);
+const XD_NAMES={23:["Cutoff","VCO 2 Pitch","Pitch"],48:["16'","8'","4'","2'"],50:["Square","Triangle","Saw"],53:["Noise","VPM","User"],56:["Cutoff","Shape","Pitch"],
+  58:["1-Shot","Normal","BPM"],83:["0%","50%","100%"],88:["Chorus","Ensemble","Phaser","Flanger","User"]};
+XD_NAMES[49]=XD_NAMES[48]; XD_NAMES[51]=XD_NAMES[57]=XD_NAMES[50]; XD_NAMES[84]=XD_NAMES[83];
+// A value as the side panel shows it: on/off, a switch's position by name, or the number.
+function xdValueText(cc,v){ if(XD_ONOFF.has(+cc)) return v>=64?"on":"off"; const n=XD_NAMES[cc]; return n?n[Math.round(v*(n.length-1)/127)]+" ("+v+")":String(v); }
+// The programs in a Korg librarian file: .mnlgxdlib (the 500 slots), .mnlgxdprog (one) or .mnlgxdpreset (a pack).
+// Empty "Init Program" slots are left out, unless there is nothing else. slot: 1-500.
+async function readXdFile(d){
+  const files=new Map((await readZip(d,n=>/\.prog_bin$|FileInformation\.xml$/i.test(n))).map(f=>[f.name,f.data])), info=files.get("FileInformation.xml");
+  if(!info) throw new Error("it is not a Korg librarian file");
+  const xml=new TextDecoder().decode(info), product=(/<Product>([^<]*)</.exec(xml)||[])[1]||"";
+  if(product&&product!=="minilogue xd") throw new Error("it is for the "+product+", not the minilogue xd");
+  const all=[...xml.matchAll(/<ProgramBinary>([^<]*)</g)].map((m,i)=>{ const b=files.get(m[1].trim().split("/").pop()); if(!b||b.length!==1024) return null;
+    return {slot:i+1,name:dec1(b.subarray(4,16)).split("\0")[0].trim()||"(no name)",v:xdValues(b)}; }).filter(Boolean);
+  const used=all.filter(p=>p.name!=="Init Program"), list=used.length?used:all;
+  if(!list.length) throw new Error("it has no programs");
+  return list;
+}
 // What a CC on channel ch drives: the MPC project's own MIDI Learn first, then a Q-Link from the global MIDI Learn
 // map (.xmm; qinfo: the project's Q-Links, if one is loaded), then the OP-Z map (ch 5-8), then the Minilogue XD map (ch 9).
 function ccTarget(targets,ch,cc,xmm,qinfo){ const k=ch+":"+cc, tg=targets&&targets[k]; if(tg&&tg.length) return {from:"mpc",list:tg};
@@ -1158,6 +1197,7 @@ const SAMPLE=/*__PAGES__*/[];
 const EX_TARGETS=/*__TARGETS__*/{}, EX_FROM=/*__TARGETS_FROM__*/"", EX_QINFO=/*__QINFO__*/null, EX_XMM=/*__XMM__*/{}, EX_XMM_FROM=/*__XMM_FROM__*/"";
 let TARGETS={}, targetsFrom="", QINFO=null;   // the loaded MPC project: its MIDI Learn ("ch:cc" -> targets) and its Q-Links
 let XMM={}, xmmFrom="";                       // the global MIDI Learn map (.xmm): "ch:cc" -> Q-Link number
+let XDLIB={file:"",list:[],slot:0}, XDV={};     // the loaded XD library, the slot picked in it (0: none) and that program's values ("9:cc" -> 0-127)
 let pages=[], cur=0, sel=0x10, multi=[], busy=false, onDefault=false, pushPending=false;
 let S=defaultSettings(), setOpen=false;                      // settings: the editor's switch and what the controller reported (Global MIDI channel)
 const HOSTED=!!(window.claude&&window.claude.use);
@@ -1223,7 +1263,10 @@ function caption(t){ const v=view(t); if(!v.type) return "off"; const z=n=>Strin
   return (v.type===2?"CC"+z(v.num):v.type===1?"NT"+z(v.num):v.type===3?"PC":TYPES[v.type]||"type "+v.type)+ch; }
 
 const live={};
-function targetOf(v){ const k=ccKey(v,S.globalCh), tg=k&&TARGETS[k]; return tg&&tg.length?Math.round(tg[0].v*127):null; }
+// The value a control should have: from the MPC project, or else from the XD program.
+function mpcTarget(v){ const k=ccKey(v,S.globalCh), tg=k&&TARGETS[k]; return tg&&tg.length?Math.round(tg[0].v*127):null; }
+function xdTarget(v){ const k=ccKey(v,S.globalCh); return k&&mpcTarget(v)==null&&XDV[k]!=null?XDV[k]:null; }
+function targetOf(v){ const t=mpcTarget(v); return t!=null?t:xdTarget(v); }
 function unit(o){ if(o.u==="vol") return o.v<=0?"−∞ dB":(40*Math.log10(o.v)+6).toFixed(1).replace("-","−")+" dB (estimated scale)";
   if(o.u==="pan"){ const d=Math.round((o.v-0.5)*100); return d===0?"centre":Math.abs(d)+(d<0?" left":" right"); }
   if(o.u==="sw") return o.v>=0.5?"on":"off"; return Math.round(o.v*100)+"% of range"; }
@@ -1267,10 +1310,10 @@ function ctlButton(id){
   const p=pg(), t=findCtl(p,id), b=document.createElement("button"); b.type="button"; b.className="ctl"; b.id="c"+id; b.setAttribute("aria-pressed",selIds().includes(id));
   if(!t){ b.disabled=true; b.textContent="–"; return b; }
   const k=kind(id), v=view(t); if(!v.type) b.classList.add("off");
-  const tv=targetOf(v), key=ccKey(v,S.globalCh), lv=key!=null&&live[key]!=null?live[key]:null, shown=lv!=null?lv:tv;
+  const tv=targetOf(v), key=ccKey(v,S.globalCh), lv=key!=null&&live[key]!=null?live[key]:null, shown=lv!=null?lv:tv, mpc=mpcTarget(v)!=null;
   if(k==="enc"){ const s=document.createElement("span"); s.className="knob"; if(shown!=null) s.style.setProperty("--rot",(shown/127*270-135)+"deg"); b.appendChild(s); const l=document.createElement("span"); l.className="led"; paint(l,v.type?v.col:0); if(shown!=null&&!v.ledOff) l.style.opacity=(0.55+0.45*shown/127).toFixed(2); b.appendChild(l); }
   else if(k==="fad"){ b.classList.add("fad"); const s=document.createElement("span"); s.className="fader"+(lv==null?" ghost":""); s.style.setProperty("--p",shown!=null?1-shown/127:.5);
-    if(tv!=null){ const m=document.createElement("span"); m.className="tmark"+(lv!=null&&Math.abs(lv-tv)<=1?" ok":""); m.style.setProperty("--p",1-tv/127); m.title="Put the fader here to match the MPC project ("+tv+")"; s.appendChild(m); }
+    if(tv!=null){ const m=document.createElement("span"); m.className="tmark"+(lv!=null&&Math.abs(lv-tv)<=1?" ok":""); m.style.setProperty("--p",1-tv/127); m.title="Put the fader here to match the "+(mpc?"MPC project":"XD program")+" ("+tv+")"; s.appendChild(m); }
     b.appendChild(s); }
   else { const s=document.createElement("span"); s.className="pad"; const st=document.createElement("span"); st.className="strip"; for(const x of [v.type?v.col:0,v.type?v.on:0]){ const i=document.createElement("i"); paint(i,x); st.appendChild(i);} s.appendChild(st); b.appendChild(s); }
   const lab=getLabel(p,id), l=document.createElement("span"); l.className="lab"+(lab.trim()?"":" empty"); l.textContent=lab.slice(0,LABEL_MAX).trim()||"no label"; b.appendChild(l);
@@ -1280,13 +1323,13 @@ function ctlButton(id){
   // been moved. While the control is being turned, the value slides up and a second
   // line shows the project's value.
   const vl=document.createElement("span"), inr=document.createElement("span"); vl.className="val"; inr.className="in";
-  const top=document.createElement("b"), sub=document.createElement("small"), sw=tv!=null&&TARGETS[key][0].u==="sw";
+  const top=document.createElement("b"), sub=document.createElement("small"), sw=tv!=null&&(mpc?TARGETS[key][0].u==="sw":XD_ONOFF.has(v.num));
   const ok=lv!=null&&tv!=null&&Math.abs(lv-tv)<=1, fmt=x=>sw?(x>=64?"on":"off"):x;
   if(lv!=null){ top.textContent=lv; if(tv!=null&&!ok) top.className="now"; }
   else if(tv!=null){ top.textContent=fmt(tv); top.className="mpc"; }
   else { top.textContent="–"; top.className="none"; }
-  if(tv!=null){ sub.textContent="MPC "+fmt(tv)+(ok?" ✓":""); sub.className=lv==null?"":ok?"ok":"now";
-    vl.title=lv!=null?"Controller "+lv+" · MPC project "+tv:"MPC project "+tv+" · the controller hasn’t sent this control yet";
+  if(tv!=null){ sub.textContent=(mpc?"MPC ":"XD ")+fmt(tv)+(ok?" ✓":""); sub.className=lv==null?"":ok?"ok":"now";
+    const from=mpc?"MPC project ":"XD program "; vl.title=lv!=null?"Controller "+lv+" · "+from+tv:from+tv+" · the controller hasn’t sent this control yet";
     if(lv!=null&&moved[key]&&Date.now()-moved[key]<TURNING) vl.classList.add("open"); }
   inr.append(top,sub); vl.appendChild(inr); b.appendChild(vl);
   b.onclick=e=>pick(id,e.shiftKey);
@@ -1304,9 +1347,9 @@ function pick(id,add){
 }
 function renderDevice(){
   const p=pg(), pt=$("ptools");
-  pt.innerHTML='<button id="bDefLay" type="button" title="Default settings: the settings of Mode 16 [Default] on the channel you chose for this mode, or else the mode’s number (knobs CC 13–36, faders CC 5–12, buttons CC 37–52, Mode 16’s LED colours; mode 11 → channel 11)">Default settings</button><label for="iAllCh" title="Mode channel: the MIDI channel for the whole mode. Controls that send something move to it, and controls you switch on later start on it.">Mode channel</label><select id="iAllCh"></select><span class="sp"></span><button id="bRevert" class="ico" type="button" title="Revert mode" aria-label="Revert mode">'+icon("rotateCcw")+'</button><button id="bUp" class="ico" type="button" title="Move mode up" aria-label="Move mode up">'+icon("up")+'</button><button id="bDown" class="ico" type="button" title="Move mode down" aria-label="Move mode down">'+icon("down")+'</button><button id="bClr" class="ico" type="button" title="Clear mode: set every control to Off, with no label" aria-label="Clear mode">'+icon("eraser")+'</button>';
+  pt.innerHTML='<button id="bDefLay" type="button" title="Default settings: the settings of Mode 16 [Default] on the channel you chose for this mode, or else the mode’s number (knobs CC 13–36, faders CC 5–12, buttons CC 37–52, Mode 16’s LED colours; mode 11 → channel 11)">Default settings</button><label for="iAllCh" title="Mode channel: the MIDI channel for the whole mode. Controls that send something move to it, and controls you switch on later start on it.">Mode channel</label><select id="iAllCh"></select><span class="sp"></span><span id="xdTools"></span><button id="bRevert" class="ico" type="button" title="Revert mode" aria-label="Revert mode">'+icon("rotateCcw")+'</button><button id="bUp" class="ico" type="button" title="Move mode up" aria-label="Move mode up">'+icon("up")+'</button><button id="bDown" class="ico" type="button" title="Move mode down" aria-label="Move mode down">'+icon("down")+'</button><button id="bClr" class="ico" type="button" title="Clear mode: set every control to Off, with no label" aria-label="Clear mode">'+icon("eraser")+'</button>';
   const mc=modeChannel(p), even=mc!=null&&ctlChannels(p).every(c=>c===mc), ac=$("iAllCh");
-  if(!even) ac.add(new Option(mc==null?"–":(mc+1)+" (some differ)","")); // an entry of its own, so the channel itself can still be picked to move them all
+  if(!even) ac.add(new Option(mc==null?"–":(mc+1)+" (mixed)","")); // an entry of its own, so the channel itself can still be picked to move them all
   for(let c=1;c<=16;c++) ac.add(new Option(c,c)); ac.value=even?mc+1:"";
   ac.onchange=()=>{ if(!ac.value) return; const c=+ac.value, n=setModeChannel(p,c-1); if(n) touch(); else queueSession(); renderDevice(); renderInsp();
     say("Mode channel "+c+": "+(ctlChannels(p).length?"every control that sends something is now on channel "+c+", and controls you switch on later start there too.":"every control you switch on in this mode starts on channel "+c+".")); };
@@ -1320,9 +1363,49 @@ function renderDevice(){
     setModeChannel(b,c); // the channel chosen for the mode, else its number: mode 11 → channel 11
     if(p.ch==null) delete b.ch;
     pages[cur]=b; sel=0x10; multi=[]; render(); say("Mode "+(cur+1)+" now has the default settings of Mode 16: knobs CC 13–36, faders CC 5–12, buttons CC 37–52, all on channel "+(c+1)+", with Mode 16’s LED colours. Click Send mode to put it on the controller, or Revert mode to undo."); };
+  drawXd(p);
   if(onDefault){ for(const el of pt.querySelectorAll("input,select,button")) if(el.id!=="bClr"&&el.id!=="bDefLay") el.disabled=true; }
   renderSurface();
 }
+/* ---- Minilogue XD programs ---- */
+// In a mode for the XD (channel 9) the tools above the controller have the XD's programs, from a library file made with
+// xd500 or Korg's librarian. Picking one shows its saved values and sends them to the controller, as for an MPC project.
+const XDKEY="lcxl3-xd", XD_TIP="Load XD library: a minilogue xd library (.mnlgxdlib), for example the one from xd500, or a single program (.mnlgxdprog). Then pick the program you play: the controls show its saved values, and the controller gets them too. The file is only read.";
+function isXdMode(p){ if(onDefault) return false; if(modeChannel(p)===XD_CH-1) return true;
+  return p.frames.some(f=>f.toks.some(t=>{ if(t.t!=="ctl") return false; const v=view(t); return v.type===2&&!!xdLabel(chOf(v,S.globalCh),v.num); })); }
+function drawXd(p){
+  const h=$("xdTools"); h.hidden=!isXdMode(p); if(h.hidden) return;
+  const b=document.createElement("button"); b.type="button"; b.id="bXd"; b.title=XD_TIP; b.onclick=pickXdFile;
+  if(!XDLIB.list.length){ b.textContent="Load XD library"; h.append(b); return; }
+  const s=document.createElement("select"); s.id="iXd"; s.setAttribute("aria-label","XD program"); s.title="XD program (from “"+XDLIB.file+"”): pick the one you play on the XD. The controls show its saved values and the controller gets them too; put the faders at their arrows.";
+  s.add(new Option("XD program","")); for(const x of XDLIB.list) s.add(new Option(String(x.slot).padStart(3,"0")+" "+x.name,x.slot));
+  s.value=XDLIB.slot||""; s.onchange=()=>useXd(+s.value);
+  b.className="ico"; b.innerHTML=icon("folderOpen"); b.setAttribute("aria-label","Load XD library"); h.append(s,b);
+}
+const xdPicked=()=>XDLIB.list.find(x=>x.slot===XDLIB.slot);
+function setXdValues(){ const x=xdPicked(); XDV={}; if(x) for(const cc in x.v) XDV[XD_CH+":"+cc]=x.v[cc]; else XDLIB.slot=0; }
+function storeXd(){ try{ localStorage.setItem(XDKEY,JSON.stringify(XDLIB)); }catch(e){} }
+function restoreXd(){ try{ const j=JSON.parse(localStorage.getItem(XDKEY)||"null"); if(j&&Array.isArray(j.list)){ XDLIB={file:String(j.file||""),list:j.list,slot:j.slot||0}; setXdValues(); } }catch(e){ XDLIB={file:"",list:[],slot:0}; XDV={}; } }
+let xdTimer=0;
+function useXd(slot,pre=""){   // slot 0: no program
+  XDLIB.slot=slot; setXdValues(); storeXd(); renderSurface(); renderInsp(); clearTimeout(xdTimer);
+  const x=xdPicked(); if(!x){ say(pre+"No XD program picked: the controls show only the controller’s own values."); return; }
+  const name=pre+"XD program “"+x.name+"”: ";
+  if(!(dev.inp&&dev.out)){ for(const k in XDV) delete live[k]; renderSurface(); pushPending=true; say(name+"its saved values are shown. They go to the controller as soon as it is connected."); return; }
+  const send=()=>{ if(busy){ xdTimer=setTimeout(send,150); return; } guard(async()=>{ const m=await pushValues(xdTarget); say(name+m.charAt(0).toLowerCase()+m.slice(1)); }); };
+  send(); }
+async function readXd(f){
+  try{ say("Reading "+f.name+" …"); const list=await readXdFile(new Uint8Array(await f.arrayBuffer())), was=xdPicked();
+    // a newer copy of the library: keep the program that was picked, also when it moved to another slot
+    const same=was&&(list.find(x=>x.slot===was.slot&&x.name===was.name)||list.find(x=>x.name===was.name)), x=list.length===1?list[0]:same;
+    XDLIB={file:f.name,list,slot:x?x.slot:0}; setXdValues(); storeXd(); render();
+    const n="Loaded "+list.length+" XD program"+(list.length>1?"s":"")+" from “"+f.name+"”. ";
+    if(x) useXd(x.slot,n); else say(n+(isXdMode(pg())?"Pick the one you play in the list above the controller.":"Go to a mode on channel 9 and pick the one you play above the controller."));
+  }catch(e){ say("Could not read “"+f.name+"”: "+e.message+".",true); } }
+async function pickXdFile(){
+  if(typeof showOpenFilePicker!=="function") return $("fXd").click();
+  try{ const [h]=await showOpenFilePicker({id:"xl3mode-xd",types:[{description:"Minilogue XD library or program",accept:{"application/octet-stream":[".mnlgxdlib",".mnlgxdprog",".mnlgxdpreset"]}}]}); readXd(await h.getFile()); }   // the id makes Chrome start in the folder used last
+  catch(e){ if(e.name!=="AbortError") $("fXd").click(); } }
 let surfQueued=false;
 function queueSurface(){ if(surfQueued) return; surfQueued=true; requestAnimationFrame(()=>{ surfQueued=false; patchSurface(); }); }
 // How long a control counts as "being turned" after its last value (ms).
@@ -1410,6 +1493,7 @@ function drawInsp(){
     const tc=ccTarget(TARGETS,chOf(v,S.globalCh),v.num,XMM,QINFO); kk.textContent=tc&&tc.from==="opz"?"OP-Z (built-in map)":tc&&tc.from==="xd"?"Minilogue XD (built-in map)":tc&&tc.from==="qlink"?"MPC Q-Link (MIDI Learn map"+(xmmFrom?" “"+xmmFrom+"”":"")+")":"In the MPC project";
     if(tc&&tc.from==="mpc"){ const ul=document.createElement("ul"); ul.className="tg"; for(const o of tc.list){ const li=document.createElement("li"); li.textContent=o.s+" — "+Math.round(o.v*127)+" · "+unit(o); ul.appendChild(li);} f.appendChild(ul); }
     else if(tc){ const d=document.createElement("div"); d.textContent=tc.s; f.appendChild(d);
+      if(tc.from==="xd"&&xdPicked()&&xdTarget(v)!=null){ const q=document.createElement("div"); q.className="note"; q.textContent="In “"+xdPicked().name+"”: "+xdValueText(v.num,xdTarget(v)); f.appendChild(q); }
       if(targetsFrom&&tc.from==="opz"){ const q=document.createElement("div"); q.className="note"; q.textContent="Not assigned in "+targetsFrom+"."; f.appendChild(q); } }
     else { const d=document.createElement("div"); d.textContent=v.glob&&v.num===102?"Unassigned filler (CC 102)":!targetsFrom?"No MPC project is loaded.":"Nothing is assigned to CC "+v.num+" on channel "+(v.glob?S.globalCh+" (the controller’s Global MIDI channel)":v.ch)+"."; f.appendChild(d); }
     a.appendChild(f); }
@@ -1447,9 +1531,9 @@ async function place(list,skipped,what,at,clean){
 async function readProject(f,label,extra){
   try{ label=label||f.name; extra=extra||""; say("Reading "+label+" …");
     const txt=await new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text();
-    const j=JSON.parse(txt.slice(txt.indexOf("{"))); TARGETS=projectTargets(j.data||j); QINFO=projectQLinks(j.data||j); targetsFrom=f.name; for(const k in live) delete live[k]; render(); queueSession();
+    const j=JSON.parse(txt.slice(txt.indexOf("{"))); TARGETS=projectTargets(j.data||j); QINFO=projectQLinks(j.data||j); targetsFrom=f.name; for(const k in live) if(!(k in XDV)) delete live[k]; render(); queueSession();
     const n=Object.keys(TARGETS).length, base="Loaded "+n+" assigned CC"+(n===1?"":"s")+" from "+label+"."+extra;
-    if(dev.inp&&dev.out&&!busy){ pushPending=false; await guard(async()=>say(base+" "+await pushValues())); }
+    if(dev.inp&&dev.out&&!busy){ pushPending=false; await guard(async()=>say(base+" "+await pushValues(mpcTarget))); }
     else { pushPending=n>0; say(base+(n?" The values are sent to the controller as soon as it is connected.":"")); }
   }catch(e){ say("Could not read that project: "+e.message+".",true); }
 }
@@ -1521,7 +1605,9 @@ if(FS){ $("bLatest").hidden=false; $("bDir").hidden=false; $("bLatest").onclick=
     if((await d.queryPermission({mode:"read"}))==="granted"){ const b=await newestXpj(d).catch(()=>null); if(b){ latestTime=b.f.lastModified; latestSeen=b.rel+"|"+b.f.lastModified; } follow(true); } }).catch(()=>{}); }
 $("bProj").onclick=pickProject; $("fProj").onchange=e=>{ const f=e.target.files[0]; if(f) (/\.xmm$/i.test(f.name)?readXmm(f):readProject(f)); e.target.value=""; };
 document.addEventListener("dragover",e=>e.preventDefault());
-document.addEventListener("drop",e=>{ e.preventDefault(); const fl=[...e.dataTransfer.files]; const x=fl.find(f=>/\.xpj$/i.test(f.name)), m=fl.find(f=>/\.xmm$/i.test(f.name)); const s=fl.filter(f=>/\.(syx|zip)$/i.test(f.name)); if(s.length) readFiles(s); if(m) readXmm(m); if(x) readProject(x); });
+document.addEventListener("drop",e=>{ e.preventDefault(); const fl=[...e.dataTransfer.files]; const x=fl.find(f=>/\.xpj$/i.test(f.name)), m=fl.find(f=>/\.xmm$/i.test(f.name)); const s=fl.filter(f=>/\.(syx|zip)$/i.test(f.name)); if(s.length) readFiles(s); if(m) readXmm(m); if(x) readProject(x);
+  const d=fl.find(f=>/\.mnlgxd(lib|prog|preset)$/i.test(f.name)); if(d) readXd(d); });
+$("fXd").onchange=e=>{ const f=e.target.files[0]; if(f) readXd(f); e.target.value=""; };
 
 /*FILES-START*/
 // Saving and opening mode files (.syx, or a set as .zip). Where Chrome offers its file pickers, save and open
@@ -1730,8 +1816,9 @@ $("bUndo").onclick=()=>guard(async()=>{ if(!lastBackup) return; const its=lastBa
   say(diff.length?"Restored, but the read-back differs for slot "+diff.join(", ")+".":"Slot "+sl+" restored to what it held before the last send.",diff.length>0); });
 
 // Runs inside guard(): it waits until the paced burst is out, so guard() only switches the mode back afterwards.
-async function pushValues(){
-  const {msgs,onFad}=ccMessages(pages,targetOf,S.globalCh);
+// from: which values (mpcTarget, xdTarget), so loading one leaves what you turned for the other alone.
+async function pushValues(from=targetOf){
+  const {msgs,onFad}=ccMessages(pages,from,S.globalCh);
   for(const m of msgs) live[m.key]=m.bytes[2];
   renderSurface();
   await sendPaced(dev.out,msgs);
@@ -1745,7 +1832,7 @@ const WEBAPP=!HOSTED&&/^https?:$/.test(location.protocol);
 // Web app (https or localhost): Chrome remembers the MIDI permission there, so connect by itself when it is already given.
 // Connecting only opens the ports; nothing is sent. A local file keeps the pulsing Connect button.
 if(WEBAPP&&navigator.requestMIDIAccess&&navigator.permissions) navigator.permissions.query({name:"midi",sysex:true}).then(p=>{ if(p.state==="granted") connect(true); }).catch(()=>{});
-S=loadSettings();
+S=loadSettings(); restoreXd();
 const restored=restoreSession();
 if(restored!==null){ sel=0x10; multi=[]; render(); say("Restored your last session"+(restored?" from "+restored.replace(/\./g,":").replace(/:(\d\d)$/,""):"")+". Edits not yet saved to a file are marked with a dot."); }
 else { pages=[...Array(15)].map((_,i)=>blankMode(i+1)); render(); say("Started with 15 empty modes. Open your own modes, or connect and read them from the controller"+(SAMPLE.length?", or load the MPC example set from the list on the left.":".")); }
