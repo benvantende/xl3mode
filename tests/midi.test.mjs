@@ -12,7 +12,7 @@ const midiCore = part(/<script id="midi-core">\n([\s\S]*?)\n<\/script>/, '<scrip
 const core = part(/\/\*CORE-START\*\/([\s\S]*?)\/\*CORE-END\*\//, 'CORE');
 const midiPart = part(/\/\*MIDI-START\*\/([\s\S]*?)\/\*MIDI-END\*\//, 'MIDI');
 const blank = html.slice(html.indexOf('function blankPayload'), html.indexOf('async function swapSet'));
-const X = new Function(`${midiCore}\n${core}\n${blank}\n${midiPart}\nreturn { blankMode, setLabel, MidiCore, createMockTransport, PRE, parseSyx, emitSyx,
+const X = new Function(`${midiCore}\n${core}\n${blank}\n${midiPart}\nreturn { isDin, isDaw, isMain, xdSelect, blankMode, setLabel, MidiCore, createMockTransport, PRE, parseSyx, emitSyx,
   emitFrames, signature, view, kind, isMain, isDaw, dawInput, modeVal, slotOf, readMode, writeFrames, ccMessages, sendPaced };`)();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -178,4 +178,15 @@ test('sendPaced: an unplugged port ends with an error instead of hanging', async
   setTimeout(() => mock.unplug('o1'), 5);
   await assert.rejects(Promise.race([X.sendPaced(out, msgs), sleep(1000).then(() => { throw new Error('hung'); })]), /not connected/);
   assert.ok(mock.sent.length < 12);
+});
+
+test('XD programs: bank select and program change on channel 9', () => {
+  assert.deepEqual(X.xdSelect(9, 0), [[0xb8, 0, 0], [0xb8, 32, 0], [0xc8, 0]]);
+  assert.deepEqual(X.xdSelect(9, 251), [[0xb8, 0, 0], [0xb8, 32, 2], [0xc8, 51]]);
+  assert.deepEqual(X.xdSelect(9, 499), [[0xb8, 0, 0], [0xb8, 32, 4], [0xc8, 99]]);
+});
+
+test('ports: a DIN port is never taken for the main or the DAW port', () => {
+  for (const n of ['LCXL3 1 DIN', 'LCXL3 1 DIN Out 2', 'LCXL3 1 DIN OUT2']) assert.deepEqual([X.isDin(n), X.isDaw(n), X.isMain(n)], [true, false, false], n);
+  assert.deepEqual(['LCXL3 1 MIDI', 'LCXL3 1 DAW', 'Other DIN'].map(X.isDin), [false, false, false]);
 });

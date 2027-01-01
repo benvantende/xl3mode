@@ -278,7 +278,7 @@ Also takes a MIDI Learn map (.xmm) from the MPC's Midi Learn folder: then the si
   <button id="bSet" class="ico" type="button" aria-expanded="false" aria-controls="settings" title="MIDI ports and Follow mode" aria-label="MIDI ports and Follow mode" data-icon="settings"></button>
 <button id="bBar" class="ico" type="button" aria-pressed="true" aria-label="Message bar" data-icon="notes"></button><button id="bFocus" class="ico" type="button" title="Full screen: modes, controls and side panel (Esc leaves)" aria-label="Full screen" data-icon="maximize"></button>
   </div>
-  <div id="settings" class="pop" role="dialog" aria-label="Editor and connection" hidden><div class="pop-h"><h3>Editor &amp; connection</h3><span class="badge" id="connBadge">Not connected</span></div><div id="connPorts" class="ports" hidden><label for="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI in</label><select id="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI out</label><select id="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode.">Mode switch</label><select id="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode."></select></div><p class="hint" id="connHint">Connect the controller to choose its MIDI ports.</p><div id="connChips"></div></div>
+  <div id="settings" class="pop" role="dialog" aria-label="Editor and connection" hidden><div class="pop-h"><h3>Editor &amp; connection</h3><span class="badge" id="connBadge">Not connected</span></div><div id="connPorts" class="ports" hidden><label for="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI in</label><select id="sIn" title="Where the editor listens: the controller’s replies when reading slots, and the live fader and knob values. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode.">MIDI out</label><select id="sOut" title="Where the editor sends from: reading and writing modes, and the values of a loaded MPC project. Default: the controller’s main MIDI port (for example “LCXL3 1 MIDI”). Not per mode."></select><label for="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode.">Mode switch</label><select id="sDaw" title="The controller’s second (DAW) port: switches modes and follows the mode you pick on the controller. Default: the controller’s DAW port (for example “LCXL3 1 DAW”). Not per mode."></select><label for="sXd" title="Where the editor selects the program you pick from an XD library: the XD has to be on one of the controller’s DIN outputs (MIDI Out or Out 2/Thru). Default: both. Choose one of them if another device on the other output reacts to program changes on channel 9, or No program change to choose programs on the XD yourself.">XD programs</label><select id="sXd" title="Where the editor selects the program you pick from an XD library: the XD has to be on one of the controller’s DIN outputs (MIDI Out or Out 2/Thru). Default: both. Choose one of them if another device on the other output reacts to program changes on channel 9, or No program change to choose programs on the XD yourself."></select></div><p class="hint" id="connHint">Connect the controller to choose its MIDI ports.</p><div id="connChips"></div></div>
   
   <div class="zone z-lp zrow" role="group" aria-label="Read from the controller">
   <span class="zl"><span data-icon="download"></span>Read</span>
@@ -1379,21 +1379,32 @@ function isXdMode(p){ if(onDefault) return false; if(modeChannel(p)===XD_CH-1) r
   return p.frames.some(f=>f.toks.some(t=>{ if(t.t!=="ctl") return false; const v=view(t); return v.type===2&&!!xdLabel(chOf(v,S.globalCh),v.num); })); }
 function drawXd(p){
   const h=$("xdTools"); h.hidden=!XDLIB.list.length||!isXdMode(p); if(h.hidden) return;
-  const s=document.createElement("select"); s.id="iXd"; s.setAttribute("aria-label","XD program"); s.title="XD program (from “"+XDLIB.file+"”): pick the one you play on the XD. The controls show its saved values and the controller gets them too; put the faders at their arrows.";
+  const s=document.createElement("select"); s.id="iXd"; s.setAttribute("aria-label","XD program"); s.title="XD program (from “"+XDLIB.file+"”): pick the one to play. The XD gets a program change, the controls show the saved values and the controller gets them too; put the faders at their arrows.";
   s.add(new Option("XD program","")); for(const x of XDLIB.list) s.add(new Option(String(x.slot).padStart(3,"0")+" "+x.name,x.slot));
-  s.value=XDLIB.slot||""; s.onchange=()=>useXd(+s.value); h.append(s);
+  s.value=XDLIB.slot||""; s.onchange=()=>useXd(+s.value,"",true); h.append(s);
 }
+// Selects the picked program on the XD, through the controller's DIN outputs. Only from a whole library: there the place in
+// the file is the place on the XD. Gives what happened, for the message ("" when it doesn't apply).
+let xdAsk=false;
+function selectOnXd(){
+  xdAsk=false; const x=xdPicked(), to=$("sXd").value; if(!x||to==="off"||!/\.mnlgxdlib$/i.test(XDLIB.file)) return "";
+  const outs=midi.outputs.filter(p=>isDin(p.name)&&(to==="din"||p.name===to)), no=String(x.slot).padStart(3,"0");
+  if(!outs.length) return "No DIN output of the controller was found, so choose "+no+" on the XD yourself. ";
+  let ok=0; for(const o of outs) try{ for(const m of xdSelect(XD_CH,x.slot-1)) o.send(m); ok++; }catch(e){}
+  return ok?"Asked the XD for program "+no+". ":"The program change could not be sent, so choose "+no+" on the XD yourself. "; }
 const xdPicked=()=>XDLIB.list.find(x=>x.slot===XDLIB.slot);
 function setXdValues(){ const x=xdPicked(); XDV={}; if(x) for(const cc in x.v) XDV[XD_CH+":"+cc]=x.v[cc]; else XDLIB.slot=0; }
 function storeXd(){ try{ localStorage.setItem(XDKEY,JSON.stringify(XDLIB)); }catch(e){} }
 function restoreXd(){ try{ const j=JSON.parse(localStorage.getItem(XDKEY)||"null"); if(j&&Array.isArray(j.list)){ XDLIB={file:String(j.file||""),list:j.list,slot:j.slot||0}; setXdValues(); } }catch(e){ XDLIB={file:"",list:[],slot:0}; XDV={}; } }
 let xdTimer=0;
-function useXd(slot,pre=""){   // slot 0: no program
+// slot 0: no program. select: also choose it on the XD; not after loading a file, as that would drop unsaved changes on the XD.
+function useXd(slot,pre="",select=false){
   XDLIB.slot=slot; setXdValues(); storeXd(); renderSurface(); renderInsp(); clearTimeout(xdTimer);
   const x=xdPicked(); if(!x){ say(pre+"No XD program picked: the controls show only the controller’s own values."); return; }
   const name=pre+"XD program “"+x.name+"”: ";
-  if(!(dev.inp&&dev.out)){ for(const k in XDV) delete live[k]; renderSurface(); pushPending=true; say(name+"its saved values are shown. They go to the controller as soon as it is connected."); return; }
-  const send=()=>{ if(busy){ xdTimer=setTimeout(send,150); return; } guard(async()=>{ const m=await pushValues(xdTarget); say(name+m.charAt(0).toLowerCase()+m.slice(1)); }); };
+  if(!(dev.inp&&dev.out)){ for(const k in XDV) delete live[k]; renderSurface(); pushPending=true; xdAsk=select; say(name+"its saved values are shown. They go to the controller as soon as it is connected."); return; }
+  const asked=select?selectOnXd():"";
+  const send=()=>{ if(busy){ xdTimer=setTimeout(send,150); return; } guard(async()=>{ const m=await pushValues(xdTarget); say(asked?name.replace(/: $/,". ")+asked+m:name+m.charAt(0).toLowerCase()+m.slice(1)); }); };
   send(); }
 async function readXd(f){
   try{ say("Reading "+f.name+" …"); const list=await readXdFile(new Uint8Array(await f.arrayBuffer())), was=xdPicked();
@@ -1608,7 +1619,7 @@ $("bProj").onclick=pickProject; $("fProj").onchange=e=>{ const f=e.target.files[
 document.addEventListener("dragover",e=>e.preventDefault());
 document.addEventListener("drop",e=>{ e.preventDefault(); const fl=[...e.dataTransfer.files]; const x=fl.find(f=>/\.xpj$/i.test(f.name)), m=fl.find(f=>/\.xmm$/i.test(f.name)); const s=fl.filter(f=>/\.(syx|zip)$/i.test(f.name)); if(s.length) readFiles(s); if(m) readXmm(m); if(x) readProject(x);
   const d=fl.find(f=>/\.mnlgxd(lib|prog|preset)$/i.test(f.name)); if(d) readXd(d); });
-$("bXd").onclick=pickXdFile; $("fXd").onchange=e=>{ const f=e.target.files[0]; if(f) readXd(f); e.target.value=""; };
+$("bXd").onclick=pickXdFile; $("sXd").onchange=()=>{ try{ localStorage.setItem("lcxl3.xdport",$("sXd").value); }catch(e){} }; $("fXd").onchange=e=>{ const f=e.target.files[0]; if(f) readXd(f); e.target.value=""; };
 
 /*FILES-START*/
 // Saving and opening mode files (.syx, or a set as .zip). Where Chrome offers its file pickers, save and open
@@ -1669,7 +1680,10 @@ $("bSaveAll").onclick=()=>save(pages.slice(),"LCXL3 modes "+stamp()+".zip");
 // everything between MIDI-START and MIDI-END is tested in test/midi.mjs.
 const LCXL=/lcxl3|launch control xl/i;
 const isMain=n=>LCXL.test(n)&&!/daw|in2|out2|din/i.test(n); // the MIDI port: modes are read and written here
-const isDaw=n=>LCXL.test(n)&&/daw|out2/i.test(n);           // the DAW port: mode switching (0xB6 30) and its poll
+const isDaw=n=>LCXL.test(n)&&/daw|out2/i.test(n)&&!/din/i.test(n);           // the DAW port: mode switching (0xB6 30) and its poll
+const isDin=n=>LCXL.test(n)&&/din/i.test(n);                // the DIN sockets, when the controller passes MIDI on from the computer
+// Program n (0-499) on channel ch of a Minilogue XD: bank select (100 programs a bank), then program change.
+const xdSelect=(ch,n)=>[[0xB0|(ch-1),0,0],[0xB0|(ch-1),32,Math.floor(n/100)],[0xC0|(ch-1),n%100]];
 const starts=(d,a)=>a.every((x,i)=>d[i]===x);
 const modeVal=s=>s<=4?5+s:13+s;                             // slot 1-16 → the value for 0xB6 30
 const slotOf=v=>v>=6&&v<=9?v-5:v>=18&&v<=29?v-13:0;        // and back; 0 = not a custom mode
@@ -1725,7 +1739,7 @@ function bindPorts(){
   // SysEx replies go to the ask() waiting for them (MidiCore); knob and button CCs show on the surface.
   if(dev.inp) midi.listen(dev.inp,d=>{ if((d[0]&0xF0)===0xB0&&d.length>=3) liveValue(((d[0]&15)+1)+":"+d[1],d[2]); });
   const ok=!!(dev.inp&&dev.out); $("dDot").classList.toggle("on",ok); $("dState").textContent=ok?"Launch Control XL 3":"No Launch Control XL 3 found"; devButtons(); connBadge(); if(setOpen) renderSettings();
-  if(ok&&pushPending&&!busy){ pushPending=false; setTimeout(()=>guard(async()=>say("Controller connected. "+await pushValues())),300); }
+  if(ok&&pushPending&&!busy){ pushPending=false; setTimeout(()=>guard(async()=>{ const a=xdAsk?selectOnXd():""; say("Controller connected. "+a+await pushValues()); }),300); }
 }
 function listPorts(){
   // Defaults: the LCXL3's main MIDI port for reading and writing, its DAW port for mode switching.
@@ -1735,7 +1749,10 @@ function listPorts(){
   fill($("sIn"),midi.inputs,mi[0]); fill($("sOut"),midi.outputs,mo[0]);
   const sd=$("sDaw"), keep=sd.value; sd.innerHTML=""; sd.add(new Option("No mode switching",""));
   for(const p of midi.outputs) sd.add(new Option(p.name,p.id)); const pick=dawOut?dawOut.id:"";
-  sd.value=[...sd.options].some(o=>o.value===keep&&keep)?keep:pick; $("connPorts").hidden=false; $("connHint").hidden=true; bindPorts();
+  sd.value=[...sd.options].some(o=>o.value===keep&&keep)?keep:pick; $("connPorts").hidden=false; $("connHint").hidden=true;
+  const sx=$("sXd"); let want="din"; try{ want=localStorage.getItem("lcxl3.xdport")||"din"; }catch(e){}   // kept by name: ids can change
+  sx.innerHTML=""; sx.add(new Option("Both DIN outputs","din")); for(const p of midi.outputs) if(isDin(p.name)) sx.add(new Option(p.name,p.name)); sx.add(new Option("No program change","off"));
+  sx.value=[...sx.options].some(o=>o.value===want)?want:"din"; bindPorts();
   if(!(dev.inp&&dev.out)) showSettings(true);
 }
 async function connect(auto){

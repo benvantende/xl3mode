@@ -257,13 +257,18 @@ For a mode that plays a Korg Minilogue XD (on channel 9), the editor can show th
 1. **Get the library file.** Save the XD's programs in a library (`.mnlgxdlib`) with xd500 or Korg's librarian. To use it on another computer, copy it there, for example with Google Drive.
 2. Click **Load library** in the **XD** area at the top and choose the file. You can also drag it onto the editor.
 3. Go to your mode for the XD (on channel 9; only those modes have the list). In the program list above the controller, pick the program you play on the XD. Type a few letters to find it.
+4. Picking a program also selects it on the XD, if the XD is connected to one of the controller's **DIN outputs** (MIDI Out or Out 2/Thru).
+
+**If the XD doesn't change program:** check on the XD that **MIDI Rx Prog Chg** is on and its MIDI channel is 9. On the controller, **MIDI Thru** must be off if the XD is on **Out 2/Thru**. In the gear panel, **XD programs** says which DIN output gets the program change: both, one of them, or none.
 
 **You should see** an **XD** value under each control, and the message "sent N values to the controller". Put the faders at their arrows by hand, as in 8.4.
 
-Pick another program in the list each time you change programs on the XD. The editor remembers the library and the program.
+Change programs in this list, not on the XD: the editor can't see what you choose there. It remembers the library and the program.
 
 - The values are the ones **saved in the file**. Saved a sound under a new name on the XD? Update the library (in xd500, with the XD connected to that computer), then load the file again.
-- The editor doesn't choose the program on the XD, and doesn't follow the XD's own knobs.
+- The place in the library must be the place on the XD: program 012 in the list selects 012. A single program (`.mnlgxdprog`) or a sound pack only shows its values.
+- Selecting a program drops changes you haven't saved on the XD, as when you turn its program knob. Loading a file never changes the program.
+- The editor doesn't follow the XD's own knobs.
 
 ## 9. Follow mode and Mode 16
 

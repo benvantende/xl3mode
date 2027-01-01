@@ -8,6 +8,7 @@ The controller shows two USB MIDI ports (plus its DIN sockets, when used as an i
 
 - **Main MIDI port:** custom mode data (SysEx) and the controls' CC messages.
 - **DAW port:** mode switching and mode reporting.
+- **DIN ports** ("DIN" in the name): messages sent there come out of the DIN sockets. The editor uses them for the Minilogue XD's bank select and program change. Out 2 stays silent while MIDI Thru is on (Novation's user guide).
 
 ## Custom mode data (main port)
 
